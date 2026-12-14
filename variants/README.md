@@ -1,7 +1,9 @@
 # Site variants (phase 1)
 
-Five complete, self-contained candidates for the new gianlu.ca. Only one will
-be finished and moved to `index.html`; this folder is removed at cutover.
+Five complete, self-contained candidates for the new gianlu.ca. Gianluca chose
+**`v2-paper.html`**; it carries his corrections to the text and is the one being
+finished. The other four keep the earlier text and stay only for comparison.
+This folder is removed at cutover.
 
 | File | Direction |
 | --- | --- |
@@ -56,3 +58,18 @@ console, file size, the intro word for word, only the approved links, the name
 as the largest text, photo and intro ending at the same height, no horizontal
 scroll from 360 px to 1920 px, axe-core WCAG 2.2 A and AA in light and dark,
 visible focus, and readability without JavaScript.
+
+## Career track of the chosen page
+
+The ruler in `src/v2-paper.html` is driven by a few numbers, explained in the
+comment above the track. Months are counted from May 2015.
+
+- To move "now" forward, set `--total` on the track to
+  `(year - 2015) x 12 + month - 4` and, each January, add the new year to the
+  list of year labels.
+- To add a period, give the entry that was last its length `--n` and a closing
+  date, then copy an entry to the end with its start month `--a` and no `--n`.
+
+Brackets, numbers, the accent on the current period and the layout of the
+entries follow by rule. `src/v2-paper-test5.html` is a local, uncommitted test
+page with a fictional fifth period that was used to prove this.

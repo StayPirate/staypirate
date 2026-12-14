@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>gianlu.ca – variants</title>
+<style>
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { display: flex; flex-direction: column; font: 14px/1.4 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; color: #e8eaed; background: #1b1d21; }
+  .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; padding: 8px 14px; background: #101216; border-bottom: 1px solid #2c3037; }
+  .bar strong { font-weight: 600; margin-right: 4px; }
+  fieldset { display: flex; flex-wrap: wrap; gap: 4px; border: 0; margin: 0; padding: 0; }
+  legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  input[type=radio] { position: absolute; opacity: 0; pointer-events: none; }
+  label { padding: 5px 10px; border: 1px solid #3a3f48; border-radius: 4px; cursor: pointer; white-space: nowrap; }
+  label:hover { border-color: #8b93a1; }
+  .note { display: none; padding: 8px 14px 10px; background: #15171b; border-bottom: 1px solid #2c3037; color: #c4c9d1; max-width: none; }
+  .note p { margin: 0 0 2px; max-width: 110ch; }
+  .note b { color: #fff; font-weight: 600; }
+  .note a { color: #9ecbff; }
+  .stage { flex: 1; min-height: 0; display: flex; justify-content: center; background: #1b1d21; }
+  iframe { display: none; border: 0; width: 100%; height: 100%; background: #fff; }
+
+  /* which variant */
+  #v1:checked ~ .bar label[for=v1], #v2:checked ~ .bar label[for=v2], #v3:checked ~ .bar label[for=v3],
+  #v4:checked ~ .bar label[for=v4], #v5:checked ~ .bar label[for=v5],
+  #wide:checked ~ .bar label[for=wide], #tablet:checked ~ .bar label[for=tablet], #phone:checked ~ .bar label[for=phone]
+  { background: #e8eaed; color: #101216; border-color: #e8eaed; }
+  #v1:checked ~ .stage .f1, #v2:checked ~ .stage .f2, #v3:checked ~ .stage .f3, #v4:checked ~ .stage .f4, #v5:checked ~ .stage .f5 { display: block; }
+  #v1:checked ~ .n1, #v2:checked ~ .n2, #v3:checked ~ .n3, #v4:checked ~ .n4, #v5:checked ~ .n5 { display: block; }
+  /* which width */
+  #tablet:checked ~ .stage iframe { width: 768px; }
+  #phone:checked ~ .stage iframe { width: 390px; }
+  input:focus-visible ~ .bar label { outline: none; }
+  #v1:focus-visible ~ .bar label[for=v1], #v2:focus-visible ~ .bar label[for=v2], #v3:focus-visible ~ .bar label[for=v3],
+  #v4:focus-visible ~ .bar label[for=v4], #v5:focus-visible ~ .bar label[for=v5],
+  #wide:focus-visible ~ .bar label[for=wide], #tablet:focus-visible ~ .bar label[for=tablet], #phone:focus-visible ~ .bar label[for=phone]
+  { outline: 2px solid #9ecbff; outline-offset: 2px; }
+</style>
+</head>
+<body>
+<input type="radio" name="v" id="v1" checked>
+<input type="radio" name="v" id="v2">
+<input type="radio" name="v" id="v3">
+<input type="radio" name="v" id="v4">
+<input type="radio" name="v" id="v5">
+<input type="radio" name="w" id="wide" checked>
+<input type="radio" name="w" id="tablet">
+<input type="radio" name="w" id="phone">
+
+<div class="bar">
+  <strong>gianlu.ca variants</strong>
+  <fieldset><legend>Variant</legend>
+    <label for="v1">1 · F Personal</label>
+    <label for="v2">2 · Paper</label>
+    <label for="v3">3 · Swiss grid</label>
+    <label for="v4">4 · Night line</label>
+    <label for="v5">5 · System</label>
+  </fieldset>
+  <fieldset><legend>Width</legend>
+    <label for="wide">Full width</label>
+    <label for="tablet">768</label>
+    <label for="phone">390</label>
+  </fieldset>
+</div>
+
+<!--NOTES-->
+
+<div class="stage">
+  <iframe class="f1" src="v1-f-personal.html" title="Variant 1, F Personal" loading="lazy"></iframe>
+  <iframe class="f2" src="v2-paper.html" title="Variant 2, Paper" loading="lazy"></iframe>
+  <iframe class="f3" src="v3-swiss.html" title="Variant 3, Swiss grid" loading="lazy"></iframe>
+  <iframe class="f4" src="v4-nightline.html" title="Variant 4, Night line" loading="lazy"></iframe>
+  <iframe class="f5" src="v5-system.html" title="Variant 5, System" loading="lazy"></iframe>
+</div>
+</body>
+</html>

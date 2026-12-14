@@ -1,0 +1,227 @@
+// Automated checks for one variant, mirroring the brief's acceptance criteria.
+// Usage: node variants/tools/check.cjs <name> [--json]
+// Needs axe-core: set AXE_PATH to axe.min.js, or have axe-core resolvable.
+//
+// Hooks every variant must expose:
+//   <h1>            the name
+//   [data-photo]    the photo (the <img> or its frame)
+//   [data-intro]    the element that wraps the whole intro text, nothing else
+//   [data-track]    the career track
+const path = require('path');
+const fs = require('fs');
+const http = require('http');
+const { chromium } = require('playwright');
+
+const INTRO = [
+  `Computer fanatic. The trait I love most about myself is curiosity. Thanks to this, from the age of eight I've experimented, first, and then studied everything I could about computer science. Its incredible complexity never stops giving us ever-growing opportunity to understand how computers work.`,
+  `It's obvious that I quickly became addicted to GNU/Linux and open source software: I felt, and still do feel, the need to know exactly what happens inside my –and maybe your– computer. A never-stop-learning attitude let me improve myself every day.`,
+  `My grandfather used to say: "If at the end of the day you realize that you've learned something new, even a simple thing that a day earlier you didn't know, then you didn't waste your day". Since he's gone, I've been trying to put that into practice and never let a day pass by without having expanded my knowledge. Hopefully, one day I'll turn into a man as great as he was.`,
+].join(' ');
+
+const ALLOWED_LINKS = new Set([
+  'mailto:gianluca.gabrielli@protonmail.com',
+  'https://linkedin.com/in/gianlucagabrielli',
+  'https://github.com/StayPirate',
+  'https://github.com/vulnwatch/sentinel',
+  'https://github.com/vulnwatch/sentinel-aura',
+  'https://gianlu.ca/static/MITM_Attack_with_Patching_Binaries_on_the_Fly_by_Adding_Shellcodes.pdf',
+]);
+
+const FORBIDDEN = [
+  /pgp/i, /gpg/i, /\bssh\b/i, /omemo/i, /\bring id\b/i, /comodo/i, /keybase/i, /telegram/i,
+  /vcard/i, /\.vcf/i, /bitcoin address/i, /\bzcash\b/i, /ethereum/i, /\+39/, /342 ?99/,
+  /crazybyte/i, /fingerprint/i, /lorem ipsum/i, /google-analytics/i,
+];
+
+const norm = (s) => s.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, ' ').trim();
+
+(async () => {
+  const name = process.argv[2].replace(/\.html$/, '');
+  const asJson = process.argv.includes('--json');
+  const root = path.resolve(__dirname, '..');
+  const file = path.join(root, name + '.html');
+  const html = fs.readFileSync(file, 'utf8');
+  const results = [];
+  const add = (id, pass, detail) => results.push({ id, pass: !!pass, detail });
+
+  // --- static checks -------------------------------------------------------
+  const size = fs.statSync(file).size;
+  add('size<=300KB', size <= 300 * 1024, `${(size / 1024).toFixed(1)} KB`);
+  const photo = html.match(/data:image\/(?:jpeg|png|webp|avif);base64,[A-Za-z0-9+/=]+/g) || [];
+  const photoMax = Math.max(0, ...photo.map((p) => p.length));
+  add('photo<=60KB', photoMax <= 60 * 1024, `${(photoMax / 1024).toFixed(1)} KB embedded`);
+  const csp = (html.match(/<meta[^>]+http-equiv=["']Content-Security-Policy["'][^>]*>/i) || [''])[0];
+  add('csp-present', /default-src 'none'/.test(csp), csp.replace(/\s+/g, ' ').slice(0, 220));
+  const execScripts = (html.match(/<script\b[^>]*>/gi) || []).filter((s) => !/type=["']application\/ld\+json["']/i.test(s));
+  add('no-executable-script', execScripts.length === 0 || /script-src[^;]*'sha256-/.test(csp), `${execScripts.length} executable script tag(s)`);
+  if (execScripts.length === 0) add('csp-blocks-scripts', !/script-src/.test(csp) || /script-src 'none'/.test(csp), 'no script-src, or script-src none');
+  let ld = null;
+  try { ld = JSON.parse((html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/) || [])[1]); } catch (e) { /* reported below */ }
+  add('json-ld-person', ld && ld['@type'] === 'Person' && ld.name === 'Gianluca Gabrielli', ld ? ld['@type'] : 'missing or invalid');
+  add('title', /<title>[^<]*Gianluca Gabrielli[^<]*<\/title>/.test(html), (html.match(/<title>([^<]*)/) || [])[1]);
+  add('meta-description', /<meta name="description" content="[^"]{40,}"/.test(html), '');
+  add('lang-en', /<html[^>]+lang="en"/.test(html), '');
+  add('favicon-data-uri', /<link[^>]+rel="icon"[^>]+href="data:/.test(html), '');
+  const external = (html.match(/(?:src|href)=["'](?!data:|#|mailto:)[^"']+["']/gi) || [])
+    .filter((m) => !/^href=/i.test(m) || /<link/i.test(html.slice(Math.max(0, html.indexOf(m) - 200), html.indexOf(m))));
+  const subres = (html.match(/<(?:link|img|script|iframe|source|video|audio|object|embed)\b[^>]*(?:src|href)=["'](?!data:)[^"']+["'][^>]*>/gi) || []);
+  add('no-external-subresource', subres.length === 0 && !/@import|url\((?!["']?data:)/i.test(html), subres.join(' ').slice(0, 200));
+  void external;
+
+  // --- browser checks ------------------------------------------------------
+  const hits = [];
+  const server = http.createServer((req, res) => {
+    hits.push(req.url);
+    if (req.url === `/${name}.html`) { res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' }); res.end(html); }
+    else { res.writeHead(404); res.end(); }
+  }).listen(0, '127.0.0.1');
+  await new Promise((r) => server.once('listening', r));
+  const base = `http://127.0.0.1:${server.address().port}/${name}.html`;
+  const browser = await chromium.launch();
+
+  // one request, no CSP violation, no console error
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    const page = await ctx.newPage();
+    const reqs = []; const consoleMsgs = [];
+    page.on('request', (r) => { if (!r.url().startsWith('data:')) reqs.push(r.url()); });
+    page.on('console', (m) => { if (['error', 'warning'].includes(m.type())) consoleMsgs.push(m.text()); });
+    page.on('pageerror', (e) => consoleMsgs.push(String(e)));
+    await page.goto(base, { waitUntil: 'networkidle' });
+    await page.evaluate(() => document.fonts.ready);
+    await page.waitForTimeout(300);
+    add('one-network-request', reqs.length === 1 && hits.length === 1, `browser ${reqs.length}, server ${hits.length}`);
+    add('console-clean', consoleMsgs.length === 0, consoleMsgs.join(' | ').slice(0, 300));
+    const fontsOk = await page.evaluate(() => [...document.fonts].every((f) => f.status !== 'error'));
+    const fontsLoaded = await page.evaluate(() => [...document.fonts].filter((f) => f.status === 'loaded').map((f) => `${f.family} ${f.weight} ${f.style}`));
+    const fontsUnused = await page.evaluate(() => [...document.fonts].filter((f) => f.status === 'unloaded').map((f) => `${f.family} ${f.weight} ${f.style}`));
+    add('fonts-decode', fontsOk, `loaded: ${fontsLoaded.join(', ') || 'none (system stack)'}`);
+    add('no-unused-embedded-font', fontsUnused.length === 0, fontsUnused.join(', '));
+
+    // text, links, forbidden strings
+    const text = norm(await page.evaluate(() => document.body.innerText));
+    const intro = norm(await page.evaluate(() => { const e = document.querySelector('[data-intro]'); return e ? e.textContent : ''; }));
+    add('intro-verbatim', intro === norm(INTRO), intro === norm(INTRO) ? '' : `got: ${intro.slice(0, 160)}…`);
+    const bad = FORBIDDEN.filter((re) => re.test(text) || re.test(html.replace(/base64,[A-Za-z0-9+/=]+/g, ''))).map(String);
+    add('no-obsolete-content', bad.length === 0, bad.join(' '));
+    const links = await page.evaluate(() => [...document.querySelectorAll('a[href]')].map((a) => a.getAttribute('href')));
+    const badLinks = links.filter((h) => !ALLOWED_LINKS.has(h) && !h.startsWith('#'));
+    add('links-allowed', badLinks.length === 0, badLinks.join(' '));
+    const missing = [...ALLOWED_LINKS].filter((h) => !links.includes(h));
+    add('links-complete', missing.length === 0, missing.join(' '));
+
+    // name is the largest text
+    const sizes = await page.evaluate(() => {
+      const out = [];
+      const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      while (walk.nextNode()) {
+        const n = walk.currentNode; if (!n.textContent.trim()) continue;
+        const el = n.parentElement; const cs = getComputedStyle(el);
+        if (cs.display === 'none' || cs.visibility === 'hidden') continue;
+        out.push({ px: parseFloat(cs.fontSize), inH1: !!el.closest('h1'), text: n.textContent.trim().slice(0, 40) });
+      }
+      return out;
+    });
+    const h1 = Math.min(...sizes.filter((s) => s.inH1).map((s) => s.px));
+    const rest = sizes.filter((s) => !s.inH1).sort((a, b) => b.px - a.px)[0];
+    add('name-largest', h1 > rest.px * 1.25, `h1 ${h1}px, next ${rest.px}px ("${rest.text}")`);
+
+    // photo and intro end at the same height on desktop
+    const geo = await page.evaluate(() => {
+      const p = document.querySelector('[data-photo]'); const i = document.querySelector('[data-intro]');
+      if (!p || !i) return null;
+      const r = document.createRange(); r.selectNodeContents(i);
+      const rects = [...r.getClientRects()].filter((x) => x.height > 0);
+      const h1r = document.querySelector('h1').getBoundingClientRect();
+      const pr = p.getBoundingClientRect();
+      return { photoBottom: pr.bottom, photoTop: pr.top, photoW: pr.width, photoH: pr.height, introBox: i.getBoundingClientRect().bottom,
+        introText: Math.max(...rects.map((x) => x.bottom)), h1Bottom: h1r.bottom, h1Top: h1r.top };
+    });
+    if (!geo) add('photo-intro-aligned', false, 'missing [data-photo] or [data-intro]');
+    else {
+      const d = Math.abs(geo.photoBottom - geo.introBox);
+      add('photo-intro-aligned', d <= 1.5 && geo.introBox - geo.introText <= 10,
+        `photo bottom ${geo.photoBottom.toFixed(1)}, intro box ${geo.introBox.toFixed(1)}, last text line ${geo.introText.toFixed(1)}`);
+      add('order-name-role-photo', geo.h1Top < geo.photoTop && geo.h1Bottom <= geo.photoTop + 1, `h1 ${geo.h1Top.toFixed(0)}–${geo.h1Bottom.toFixed(0)}, photo top ${geo.photoTop.toFixed(0)}`);
+      add('photo-sane-shape', geo.photoW >= 120 && geo.photoH / geo.photoW >= 0.8 && geo.photoH / geo.photoW <= 2.2, `${geo.photoW.toFixed(0)}×${geo.photoH.toFixed(0)}`);
+    }
+    const pageH = await page.evaluate(() => document.documentElement.scrollHeight);
+    add('compact<=2-screens@1440x900', pageH <= 1800, `${pageH}px = ${(pageH / 900).toFixed(2)} screens`);
+    add('landmarks', await page.evaluate(() => !!document.querySelector('main') && !!document.querySelector('header, [role=banner]') && document.querySelectorAll('h1').length === 1 && document.querySelectorAll('h2').length >= 2), '');
+    add('track-present', await page.evaluate(() => !!document.querySelector('[data-track]')), '');
+    await ctx.close();
+  }
+
+  // no horizontal page scroll
+  for (const w of [360, 390, 768, 1024, 1440, 1920]) {
+    const ctx = await browser.newContext({ viewport: { width: w, height: 800 } });
+    const page = await ctx.newPage();
+    await page.goto(base); await page.evaluate(() => document.fonts.ready);
+    const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    add(`no-hscroll@${w}`, over <= 0, over > 0 ? `overflows by ${over}px` : '');
+    if (w === 360) {
+      const small = await page.evaluate(() => {
+        const out = []; const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        while (walk.nextNode()) { const n = walk.currentNode; if (!n.textContent.trim()) continue; const cs = getComputedStyle(n.parentElement); if (cs.display === 'none') continue; const px = parseFloat(cs.fontSize); if (px < 11) out.push(`${px}px "${n.textContent.trim().slice(0, 24)}"`); }
+        return out;
+      });
+      add('min-font-size>=11px@360', small.length === 0, small.slice(0, 4).join(', '));
+    }
+    await ctx.close();
+  }
+
+  // scripts disabled: same text
+  {
+    const ctx = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 1440, height: 900 } });
+    const page = await ctx.newPage(); await page.goto(base);
+    const count = await page.locator('[data-intro]').count();
+    const t = count ? norm(await page.locator('[data-intro]').first().textContent()) : '';
+    add('readable-without-js', t === norm(INTRO), '');
+    await ctx.close();
+  }
+
+  // axe-core, WCAG 2.2 A and AA, light and dark
+  {
+    let axePath = process.env.AXE_PATH;
+    if (!axePath) { try { axePath = require.resolve('axe-core/axe.min.js'); } catch (e) { axePath = null; } }
+    if (!axePath) add('axe-wcag22aa', false, 'axe-core not found, set AXE_PATH');
+    else for (const [w, scheme] of [[1440, 'light'], [1440, 'dark'], [390, 'light'], [390, 'dark']]) {
+      const ctx = await browser.newContext({ bypassCSP: true, viewport: { width: w, height: 900 }, colorScheme: scheme, reducedMotion: 'reduce' });
+      const page = await ctx.newPage(); await page.goto(base); await page.evaluate(() => document.fonts.ready);
+      await page.addScriptTag({ path: axePath });
+      const res = await page.evaluate(() => window.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'] } }));
+      const v = res.violations.map((x) => `${x.id} (${x.nodes.length}): ${x.nodes.slice(0, 3).map((n) => n.target.join(' ') + (n.any[0] && n.any[0].data && n.any[0].data.contrastRatio ? ` ratio ${n.any[0].data.contrastRatio}` : '')).join('; ')}`);
+      add(`axe-wcag22aa@${w}-${scheme}`, v.length === 0, v.join(' || ').slice(0, 500));
+      await ctx.close();
+    }
+  }
+
+  // keyboard: every link reachable with a visible focus indicator
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+    const page = await ctx.newPage(); await page.goto(base);
+    const total = await page.locator('a[href]').count();
+    let visible = 0; const weak = [];
+    for (let i = 0; i < total + 2; i++) {
+      await page.keyboard.press('Tab');
+      const f = await page.evaluate(() => {
+        const e = document.activeElement; if (!e || e === document.body) return null;
+        const cs = getComputedStyle(e);
+        return { tag: e.tagName, text: (e.textContent || '').trim().slice(0, 30), outline: cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) >= 2, shadow: cs.boxShadow !== 'none' };
+      });
+      if (!f) continue;
+      if (f.outline || f.shadow) visible++; else weak.push(f.text);
+    }
+    add('focus-visible', weak.length === 0 && visible >= total, `${visible} of ${total} focus stops show an outline${weak.length ? '; weak: ' + weak.join(', ') : ''}`);
+    await ctx.close();
+  }
+
+  await browser.close(); server.close();
+  const failed = results.filter((r) => !r.pass);
+  if (asJson) console.log(JSON.stringify({ name, passed: results.length - failed.length, failed: failed.length, results }, null, 1));
+  else {
+    for (const r of results) console.log(`${r.pass ? 'PASS' : 'FAIL'}  ${r.id}${r.detail ? '  — ' + r.detail : ''}`);
+    console.log(`\n${name}: ${results.length - failed.length} passed, ${failed.length} failed`);
+  }
+  process.exit(failed.length ? 1 : 0);
+})().catch((e) => { console.error(e); process.exit(2); });

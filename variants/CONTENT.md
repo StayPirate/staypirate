@@ -1,0 +1,123 @@
+# Copy deck for all variants
+
+Every variant uses this text. The intro is Gianluca's own and is used as
+written. Everything marked **draft** was written for the page from the facts in
+the brief and still needs his confirmation.
+
+Typographic quotes and apostrophes (“ ” ’) may replace the straight ones. No
+other character of the intro changes.
+
+## Head
+
+- Title: `Gianluca Gabrielli – Security engineer at SUSE`
+- Meta description: `Personal site of Gianluca Gabrielli, security engineer at SUSE, based in San Benedetto del Tronto, Italy.`
+- Photo alt text: `Portrait of Gianluca Gabrielli`
+
+## Identity
+
+- Name: `Gianluca Gabrielli`
+- Role line: `Security engineer at SUSE` · `San Benedetto del Tronto, Italy`
+
+## Intro (his own words, verbatim, in this order)
+
+Paragraph 1. The lead is its first two sentences, or only "Computer fanatic."
+
+> Computer fanatic. The trait I love most about myself is curiosity. Thanks to this, from the age of eight I've experimented, first, and then studied everything I could about computer science. Its incredible complexity never stops giving us ever-growing opportunity to understand how computers work.
+
+Paragraph 2.
+
+> It's obvious that I quickly became addicted to GNU/Linux and open source software: I felt, and still do feel, the need to know exactly what happens inside my –and maybe your– computer. A never-stop-learning attitude let me improve myself every day.
+
+Paragraph 3. The quoted sentence may be set as a pull quote, in place, so that
+the reading order stays the same.
+
+> My grandfather used to say: "If at the end of the day you realize that you've learned something new, even a simple thing that a day earlier you didn't know, then you didn't waste your day". Since he's gone, I've been trying to put that into practice and never let a day pass by without having expanded my knowledge. Hopefully, one day I'll turn into a man as great as he was.
+
+## Career track (draft sentences)
+
+The track runs from May 2015 to December 2026, 140 months. Segment widths are
+proportional to the months. January of year Y sits at `((Y − 2015) × 12 − 4) / 140`
+of the track width.
+
+| # | Months | Share | Period | Organisation | Role | One sentence |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | 21 | 15.0% | May 2015 – Jan 2017 | National Research Council, Ancona | Software Engineer | I built Django applications for sensor data collected on ENI's offshore platforms, and administered the site's servers. |
+| 2 | 38 | 27.1% | Feb 2017 – Mar 2020 | Accenture, Prague | Forensic Investigator, Global Cyber Incident Response Team | I handled incidents inside Accenture's own environment end to end: forensics, threat hunting and red team operations. |
+| 3 | 9 | 6.4% | Apr 2020 – Dec 2020 | SUSE, Prague | Cybersecurity Design & Engineering | I worked on the security of SUSE's infrastructure and of its build and release systems. |
+| 4 | 72 | 51.4% | Jan 2021 – now | SUSE, Italy | Software Security Engineer, Linux Security Team | I triage, analyse and patch vulnerabilities before they ship, harden packaging and defaults, audit build pipelines, and act as product owner for a team of 8 developers building internal automation platforms. |
+
+Short period labels, where space is tight: `2015 – 2017`, `2017 – 2020`, `2020`, `2021 – now`.
+
+## Now: Sentinel (draft)
+
+> I'm building Sentinel, the SUSE Security Team's open-source platform for security-update management ([backend](https://github.com/vulnwatch/sentinel), [web UI](https://github.com/vulnwatch/sentinel-aura)). I conceived it and I'm building it alone with LLM coding agents, working spec-first inside an agent harness I designed. It's still in development, and in the coming months it will replace the team's current platforms.
+
+## Credentials (draft)
+
+Prose form:
+
+> I earned the GIAC Penetration Tester (GPEN) in 2018 and the GIAC Certified Incident Handler (GCIH) in 2019. I graduated in Computer Science (BSc) at the University of Camerino in 2015, with the thesis [MITM Attack with Patching Binaries on the Fly by Adding Shellcodes](https://gianlu.ca/static/MITM_Attack_with_Patching_Binaries_on_the_Fly_by_Adding_Shellcodes.pdf). That year I also received the CLUSIT "Innovating Information Security" thesis award, and in 2014 my team and I took second place at the IISFA Cybercop competition.
+
+List form, same facts:
+
+- 2019 · GIAC Certified Incident Handler (GCIH)
+- 2018 · GIAC Penetration Tester (GPEN)
+- 2015 · BSc in Computer Science, University of Camerino. Thesis: [MITM Attack with Patching Binaries on the Fly by Adding Shellcodes](https://gianlu.ca/static/MITM_Attack_with_Patching_Binaries_on_the_Fly_by_Adding_Shellcodes.pdf)
+- 2015 · CLUSIT "Innovating Information Security" thesis award
+- 2014 · Second place with my team at the IISFA Cybercop competition
+
+## Community and talks (draft)
+
+Prose form:
+
+> I founded CameLUG, the Camerino Linux User Group, in 2013 and HackLab Ancona in 2016, and I've been a member and speaker at GLM, the Macerata Linux User Group, since 2012. I've given talks on Tor hidden services at the University of Camerino (May 2014), OTR messaging at ITIS "A. Merloni" (Oct 2014), Bitcoin internals at the University of Macerata (Apr 2016) and my thesis research at the University of Macerata for the European Cyber Security Month (Dec 2016).
+
+List form, same facts:
+
+- I founded HackLab Ancona in 2016 and CameLUG, the Camerino Linux User Group, in 2013. I've been a member and speaker at GLM, the Macerata Linux User Group, since 2012.
+- Dec 2016 · My thesis research, University of Macerata (European Cyber Security Month)
+- Apr 2016 · Bitcoin internals, University of Macerata
+- Oct 2014 · OTR messaging, ITIS "A. Merloni"
+- May 2014 · Tor hidden services, University of Camerino
+
+## Off duty (draft, unconfirmed)
+
+> Off duty you'll find me 3D printing, repairing things at my workbench, jogging, or with my family.
+
+## Contact
+
+> Write to me at [gianluca.gabrielli@protonmail.com](mailto:gianluca.gabrielli@protonmail.com), or find me on [LinkedIn](https://linkedin.com/in/gianlucagabrielli) and [GitHub](https://github.com/StayPirate).
+
+The link texts may also be the bare addresses: `linkedin.com/in/gianlucagabrielli`, `github.com/StayPirate`.
+
+## Allowed links (nothing else)
+
+- `mailto:gianluca.gabrielli@protonmail.com`
+- `https://linkedin.com/in/gianlucagabrielli`
+- `https://github.com/StayPirate`
+- `https://github.com/vulnwatch/sentinel`
+- `https://github.com/vulnwatch/sentinel-aura`
+- `https://gianlu.ca/static/MITM_Attack_with_Patching_Binaries_on_the_Fly_by_Adding_Shellcodes.pdf`
+
+## Never on the page
+
+Phone number, Telegram, vCard, crypto addresses, PGP or SSH keys, OMEMO, Ring,
+Comodo, Keybase, the old email address, any number or claim not in this file.
+No `#secure` view until current channels are supplied.
+
+## JSON-LD (type Person)
+
+```json
+{
+  "@context": "https://schema.org",
+  "@type": "Person",
+  "name": "Gianluca Gabrielli",
+  "url": "https://gianlu.ca/",
+  "jobTitle": "Security engineer",
+  "worksFor": { "@type": "Organization", "name": "SUSE" },
+  "address": { "@type": "PostalAddress", "addressLocality": "San Benedetto del Tronto", "addressCountry": "IT" },
+  "email": "mailto:gianluca.gabrielli@protonmail.com",
+  "alumniOf": { "@type": "CollegeOrUniversity", "name": "University of Camerino" },
+  "sameAs": ["https://linkedin.com/in/gianlucagabrielli", "https://github.com/StayPirate"]
+}
+```

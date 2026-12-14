@@ -25,12 +25,13 @@ const ALLOWED_LINKS = new Set([
   'https://github.com/vulnwatch/sentinel',
   'https://github.com/vulnwatch/sentinel-aura',
   'https://gianlu.ca/static/MITM_Attack_with_Patching_Binaries_on_the_Fly_by_Adding_Shellcodes.pdf',
+  'https://boardgamegeek.com/collection/user/crazybyte',
 ]);
 
 const FORBIDDEN = [
   /pgp/i, /gpg/i, /\bssh\b/i, /omemo/i, /\bring id\b/i, /comodo/i, /keybase/i, /telegram/i,
   /vcard/i, /\.vcf/i, /bitcoin address/i, /\bzcash\b/i, /ethereum/i, /\+39/, /342 ?99/,
-  /crazybyte/i, /fingerprint/i, /lorem ipsum/i, /google-analytics/i,
+  /crazybyte\s*(?:@|\[at\])/i, /jogging/i, /fingerprint/i, /lorem ipsum/i, /google-analytics/i,
 ];
 
 const norm = (s) => s.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, ' ').trim();

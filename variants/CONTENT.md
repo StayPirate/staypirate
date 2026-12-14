@@ -41,7 +41,7 @@ of the track width.
 
 | # | Months | Share | Period | Organisation | Role | One sentence |
 | --- | --- | --- | --- | --- | --- | --- |
-| 1 | 21 | 15.0% | May 2015 – Jan 2017 | National Research Council, Ancona | Software Engineer | I built Django applications for sensor data collected on ENI's offshore platforms, and administered the site's servers. |
+| 1 | 21 | 15.0% | May 2015 – Jan 2017 | National Research Council, Ancona | Software Engineer | I built Django applications for sensor data collected on ENI's offshore platforms, and administered the servers of the Ancona office. |
 | 2 | 38 | 27.1% | Feb 2017 – Mar 2020 | Accenture, Prague | Forensic Investigator, Global Cyber Incident Response Team | I handled incidents inside Accenture's own environment end to end, and worked on forensics, threat hunting and red team operations. |
 | 3 | 9 | 6.4% | Apr 2020 – Dec 2020 | SUSE, Prague | Cybersecurity Design & Engineering | I worked on the security of SUSE's infrastructure and of its build and release systems. |
 | 4 | 72 | 51.4% | Jan 2021 – now | SUSE, Italy | Software Security Engineer, Linux Security Team | I triage, analyze and patch vulnerabilities before they ship, harden packaging and defaults, audit build pipelines, and act as product owner for a team of 8 developers building internal automation platforms. |
@@ -80,9 +80,9 @@ List form, same facts:
 - Oct 2014 · OTR messaging, ITIS "A. Merloni"
 - May 2014 · Tor hidden services, University of Camerino
 
-## Off duty (draft, unconfirmed)
+## Off duty (as corrected by Gianluca, wording still draft)
 
-> Off duty you'll find me 3D printing, repairing things at my workbench, jogging, or with my family.
+> Off duty you'll find me 3D printing, repairing things at my workbench, or playing board games from [my collection](https://boardgamegeek.com/collection/user/crazybyte).
 
 ## Contact
 
@@ -98,6 +98,7 @@ The link texts may also be the bare addresses: `linkedin.com/in/gianlucagabriell
 - `https://github.com/vulnwatch/sentinel`
 - `https://github.com/vulnwatch/sentinel-aura`
 - `https://gianlu.ca/static/MITM_Attack_with_Patching_Binaries_on_the_Fly_by_Adding_Shellcodes.pdf`
+- `https://boardgamegeek.com/collection/user/crazybyte`
 
 ## Never on the page
 

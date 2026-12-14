@@ -57,7 +57,7 @@ body {
   text-rendering: optimizeLegibility;
 }
 ::selection { background: var(--blue); color: #FFFFFF; }
-h1, h2, h3, p, ol, ul, figure { margin: 0; padding: 0; font-weight: inherit; font-size: inherit; }
+h1, h2, h3, p, ol, ul, figure, blockquote { margin: 0; padding: 0; font-weight: inherit; font-size: inherit; }
 ol, ul { list-style: none; }
 p, li { text-wrap: pretty; }
 .nb { white-space: nowrap; }
@@ -132,23 +132,24 @@ h1 {
   margin-top: -.185em;             /* cap height on the top edge of the photo */
 }
 /* One baseline grid: every line, the paragraph gap and the quote block are
-   whole multiples of --lh, so the two columns can only differ by whole lines.
-   Whatever lines are left over go between the paragraphs (left) and around
-   the quote (right), so both columns end on the same last baseline. */
+   whole multiples of --lh, so the two columns can only differ by whole lines
+   and the quote sits on the same baselines as the text beside it. The quote
+   follows its opening line after one blank line, like any paragraph. Whatever
+   lines are left over go in one place: between the two paragraphs on the left,
+   or above the closing paragraph on the right, so both columns end on the
+   same last baseline. */
 .intro .half { display: flex; flex-direction: column; justify-content: space-between; }
 .intro p + p { margin-top: var(--lh); }
 .intro .half > :last-child { margin-bottom: -.44em; }   /* last baseline on the bottom edge of the photo */
-.quote { flex: 1; display: flex; flex-direction: column; }
-.quote > span { display: block; }
 .pull {
-  display: block;
-  margin-block: auto;
-  padding: calc(var(--lh) * .44) 0 calc(var(--lh) * .56);
+  --q: .1rem;                      /* the larger face sits lower in the same line box: lift it back onto the grid */
+  padding: calc(var(--lh) - var(--q)) 0 calc(var(--lh) + var(--q));
   font: 500 1.375rem/var(--lh) var(--sans);
   letter-spacing: -.012em;
   color: var(--blue);
-  text-wrap: balance;
 }
+.pull p { text-wrap: balance; }
+.pull + p { margin-top: auto; }
 
 /* ---------- sections ---------- */
 main > section { margin-top: .75rem; }
@@ -214,7 +215,7 @@ h2 .no { color: var(--grey); margin-right: .9em; }
 .dated li + li { margin-top: .3rem; }
 .dated .d { font: 400 12px/1 var(--mono); color: var(--grey); padding-top: .38rem; white-space: nowrap; }
 .dated.months li { grid-template-columns: 4.5rem minmax(0, 1fr); }
-.two-col { grid-column: 1 / span 8; columns: 2; column-gap: var(--gut); }
+.unit { display: inline-block; }   /* the thesis and its title stay whole: on the same line where they fit, else together on the next */
 
 footer.row { padding-bottom: 0; }
 
@@ -227,14 +228,20 @@ footer.row { padding-bottom: 0; }
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 
-/* ---------- 900 to 1199: margin column of four, body of eight; the four
-   career entries take the full twelve columns, three each ---------- */
+/* ---------- 900 to 1399: two grid columns are too narrow a measure for a
+   career entry, so the four entries take the full twelve columns, three
+   each; the number and tint tie each one to its block ---------- */
+@media screen and (max-width: 1399px) {
+  .roles { grid-column: 1 / -1; }
+  .roles li, .roles li:last-child { grid-column: span 3; }
+}
+
+/* ---------- 900 to 1199: margin column of four, body of eight ---------- */
 @media screen and (max-width: 1199px) {
   :root { --margin: 4; --half2: 4; }
   .ruler .ev b { display: none; }      /* label the odd years only */
   .ruler .ev { top: 12px; }
-  .roles { grid-column: 1 / -1; }
-  .roles li, .roles li:last-child { grid-column: span 3; }
+  .nb-s { white-space: nowrap; }       /* the narrower column would break this compound at its hyphen */
   /* a small-laptop screen is short: slightly tighter rows */
   .page { padding-bottom: 1.75rem; }
   .row { padding-top: .7rem; }
@@ -250,14 +257,13 @@ footer.row { padding-bottom: 0; }
   .photo { grid-row: 1 / span 2; min-height: 0; max-height: calc(((100cqw - 11 * var(--gut)) / 3 + 3 * var(--gut)) * 2.2); }
   .intro { grid-row: 1 / span 3; grid-template-rows: subgrid; row-gap: 0; }
   .lead { font-size: 1.625rem; margin-bottom: 1.125rem; }
-  .intro .half, .quote { display: block; }
+  .intro .half { display: block; }
   .intro .half:last-child > :last-child { margin-bottom: 0; }
-  .pull { margin-block: 0; }
   .main > .half, .main > .wide { grid-column: 1 / -1; }
   .main > .half + .half { margin-top: .75rem; }
   .intro > .half + .half { margin-top: calc(var(--lh) + .44em); }   /* one line below the last baseline */
-  .two-col { columns: 1; }
   p.split { display: block; }
+  .unit { display: inline; }            /* too long for one line here: let it run on */
   .roles { grid-column: calc(var(--margin) + 1) / -1; grid-template-rows: repeat(6, auto); }
   .roles li, .roles li:last-child { grid-column: span 4; }
   .roles li:nth-child(n+3) { margin-top: 1.25rem; }
@@ -313,6 +319,7 @@ footer.row { padding-bottom: 0; }
   .ruler { font-size: 6pt; height: 11pt; }
   .ruler .y26 b { display: none; }
   .nb { white-space: normal; }          /* the printed link addresses must be free to wrap */
+  .unit { display: inline; }
   p.split { display: block; }
   .key { width: 11pt; height: 11pt; line-height: 11pt; }
   .when { line-height: 11pt; }
@@ -345,11 +352,13 @@ footer.row { padding-bottom: 0; }
     <div class="intro main" data-intro>
       <p class="lead">Computer fanatic. The trait I love most about myself is curiosity.</p>
       <div class="half">
-        <p>Thanks to this, from the age of eight I’ve experimented, first, and then studied everything I could about computer science. Its incredible complexity never stops giving us ever-growing opportunity to understand how computers work.</p>
+        <p>Thanks to this, from the age of eight I’ve experimented, first, and then studied everything I could about computer science. Its incredible complexity never stops giving us <span class="nb">ever-growing</span> opportunity to understand how computers work.</p>
         <p>It’s obvious that I quickly became addicted to GNU/Linux and open source software: I felt, and still do feel, the need to know exactly what happens inside my –and maybe your– computer. A never-stop-learning attitude let me improve <span class="nb">myself every day.</span></p>
       </div>
       <div class="half">
-        <p class="quote"><span>My grandfather used to say: </span><span class="pull">“If at the end of the day you realize that you’ve learned something new, even a simple thing that a day earlier you didn’t know, then you didn’t waste your day”.</span><span> Since he’s gone, I’ve been trying to put that into practice and never let a day pass by without having expanded my knowledge. Hopefully, one day I’ll turn into a man as great <span class="nb">as he was.</span></span></p>
+        <p>My grandfather used to say:</p>
+        <blockquote class="pull"><p>“If at the end of the day you realize that you’ve learned something new, even a simple thing that a day earlier you didn’t know, then you didn’t waste your day”.</p></blockquote>
+        <p>Since he’s gone, I’ve been trying to put that into practice and never let a day pass by without having expanded my knowledge. Hopefully, one day I’ll turn into a man as great <span class="nb">as he was.</span></p>
       </div>
     </div>
   </section>
@@ -384,7 +393,7 @@ footer.row { padding-bottom: 0; }
           <p class="when"><span class="key b3">3</span>Apr 2020 – Dec 2020</p>
           <div class="head">
             <h3 class="org">SUSE, Prague</h3>
-            <p class="title">Cybersecurity Design <span class="amp">&amp;</span> Engineering</p>
+            <p class="title">Cybersecurity Design <span class="nb"><span class="amp">&amp;</span> Engineering</span></p>
           </div>
           <p class="did">I worked on the security of SUSE’s infrastructure and of its build and release systems.</p>
         </li>
@@ -403,17 +412,17 @@ footer.row { padding-bottom: 0; }
   <section class="row grid" aria-labelledby="s-now">
     <h2 class="side" id="s-now"><span class="no">02</span>Now: Sentinel</h2>
     <div class="main">
-      <p class="wide split"><span>I’m building Sentinel, the SUSE Security Team’s open-source platform for security-update management <span class="nb">(<a href="https://github.com/vulnwatch/sentinel">backend</a>, <a href="https://github.com/vulnwatch/sentinel-aura">web UI</a>).</span></span> <span>I conceived it and I’m building it alone with LLM coding agents, working spec-first inside an agent harness I designed. It’s still in development, and in the coming months it will replace the team’s current platforms.</span></p>
+      <p class="wide split"><span>I’m building Sentinel, the SUSE Security Team’s <span class="nb">open-source</span> platform for <span class="nb-s">security-update</span> management <span class="nb">(<a href="https://github.com/vulnwatch/sentinel">backend</a>, <a href="https://github.com/vulnwatch/sentinel-aura">web UI</a>).</span></span> <span>I conceived it and I’m building it alone with LLM coding agents, working <span class="nb">spec-first</span> inside an agent harness I designed. It’s still in development, and in the coming months it will replace the team’s current platforms.</span></p>
     </div>
   </section>
 
   <section class="row grid" aria-labelledby="s-cred">
     <h2 class="side" id="s-cred"><span class="no">03</span>Credentials</h2>
     <div class="main">
-      <ul class="dated two-col wide small">
+      <ul class="dated wide small">
         <li><span class="d">2019</span><span>GIAC Certified Incident Handler (GCIH)</span></li>
         <li><span class="d">2018</span><span>GIAC Penetration Tester (GPEN)</span></li>
-        <li><span class="d">2015</span><span>BSc in Computer Science, University of Camerino. Thesis: <a href="https://gianlu.ca/static/MITM_Attack_with_Patching_Binaries_on_the_Fly_by_Adding_Shellcodes.pdf">MITM Attack with Patching Binaries on the Fly by Adding Shellcodes</a></span></li>
+        <li><span class="d">2015</span><span>BSc in Computer Science, University of Camerino. <span class="unit">Thesis: <a href="https://gianlu.ca/static/MITM_Attack_with_Patching_Binaries_on_the_Fly_by_Adding_Shellcodes.pdf">MITM Attack with Patching Binaries on the Fly by Adding Shellcodes</a></span></span></li>
         <li><span class="d">2015</span><span>CLUSIT “Innovating Information Security” thesis award</span></li>
         <li><span class="d">2014</span><span>Second place with my team at the IISFA Cybercop competition</span></li>
       </ul>

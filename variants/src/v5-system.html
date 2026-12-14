@@ -7,7 +7,7 @@
 <title>Gianluca Gabrielli – Security engineer at SUSE</title>
 <meta name="description" content="Personal site of Gianluca Gabrielli, security engineer at SUSE, based in San Benedetto del Tronto, Italy.">
 <meta name="color-scheme" content="light dark">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230F766E'/%3E%3Cpath d='M6 13h4v6H6zM11.5 13h7v6h-7zM20 13h1.5v6H20z' fill='%23fff' opacity='.55'/%3E%3Cpath d='M23 13h3v6h-3z' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%236D28D9'/%3E%3Cpath d='M6 8h4v3H6zM10 13h6v3h-6zM16 18h2v3h-2z' fill='%23fff' opacity='.6'/%3E%3Cpath d='M18 23h8v3h-8z' fill='%23fff'/%3E%3C/svg%3E">
 <style>
 /* System fonts only: nothing to download, nothing to decode. */
 :root {
@@ -16,8 +16,7 @@
   --ink: #11161b;
   --soft: #4a5560;
   --line: #dde1e4;
-  --accent: #0f766e;
-  --bar: #0f766e;
+  --accent: #6d28d9;
   --seg: #7a8690;
   --sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --mono: ui-monospace, "SF Mono", "Cascadia Mono", "Segoe UI Mono", Menlo, Consolas, "Liberation Mono", monospace;
@@ -30,8 +29,7 @@
     --ink: #e6ebef;
     --soft: #a3afba;
     --line: #26303a;
-    --accent: #5eead4;
-    --bar: #1fa797;
+    --accent: #c4b5fd;
     --seg: #6c7985;
   }
 }
@@ -132,7 +130,9 @@ h1 {
 .intro blockquote {
   border-left: 2px solid var(--accent);
   padding-left: 1rem;
+  font-size: clamp(1.1875rem, 1.1rem + 0.4vw, 1.275rem);
   font-style: italic;
+  line-height: 1.4;
   hanging-punctuation: first;
 }
 .intro blockquote p { text-wrap: balance; }
@@ -147,60 +147,60 @@ h1 {
 .band { margin-top: 1.25rem; padding-top: 0.8rem; border-top: 1px solid var(--line); }
 .cols { display: grid; gap: 1.25rem; }
 .cols > section + section { padding-top: 0.8rem; border-top: 1px solid var(--line); }
+.now p { max-width: 36rem; }
 
-/* ---------- Career track ---------- */
-/* One scale for everything: 140 months, May 2015 to December 2026. The three
-   gaps of --g between segments are taken from all four in proportion to their
-   length, so the widths stay 21 : 38 : 9 : 72. Month --m, with --b segment
-   boundaries behind it, sits at  (100% - 3g) * m / 140 + g * b. */
-.chart { --g: 3px; --w: (100% - 3 * var(--g)); --rail: 1.25rem; --bar-h: 0.5rem; }
-
-/* The year scale: a tick for every January, a label on some of them. On small
-   screens it carries the whole track in one bar, and the jobs follow as rows
-   on the same scale. */
-.axis {
+/* ---------- Career: a stepped Gantt ---------- */
+/* One scale for everything: 140 months, May 2015 to December 2026. A job that
+   starts in month --s and lasts --n months has a bar at s/140 of the scale,
+   n/140 wide, in lane --i. Each bar begins where the one above it ends. */
+.chart {
   position: relative;
-  height: calc(var(--rail) + var(--bar-h));
-  margin-bottom: 1.5rem;
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+  --scale: 1.375rem;
+  --tick: 0.9375rem;
+  --lane: 0.875rem;
+  --bar-h: 0.5rem;
+}
+.track { counter-reset: job; }
+.track li { counter-increment: job; }
+.track li:nth-child(1) { --i: 0; --s: 0; --n: 21; }
+.track li:nth-child(2) { --i: 1; --s: 21; --n: 38; }
+.track li:nth-child(3) { --i: 2; --s: 59; --n: 9; }
+.track li:nth-child(4) { --i: 3; --s: 68; --n: 72; }
+
+/* The year scale: a tick for every January, a label on some of them. It lies
+   over the whole chart, and the labelled years run down through the lanes. */
+.axis {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 100%;
+  height: calc(var(--scale) + 4 * var(--lane));
   font: 400 0.6875rem/1 var(--mono);
   color: var(--soft);
 }
-.axis::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 0;
-  height: var(--bar-h);
-  border-radius: 2px;
-  background: linear-gradient(90deg,
-    var(--seg) 0 calc(var(--w) * 21 / 140),
-    transparent 0 calc(var(--w) * 21 / 140 + var(--g)),
-    var(--seg) 0 calc(var(--w) * 59 / 140 + var(--g)),
-    transparent 0 calc(var(--w) * 59 / 140 + 2 * var(--g)),
-    var(--seg) 0 calc(var(--w) * 68 / 140 + 2 * var(--g)),
-    transparent 0 calc(var(--w) * 68 / 140 + 3 * var(--g)),
-    var(--bar) 0);
-  clip-path: polygon(0 0, calc(100% - 0.3rem) 0, 100% 50%, calc(100% - 0.3rem) 100%, 0 100%);
-}
 .axis > span {
   position: absolute;
-  bottom: var(--bar-h);
-  left: calc(var(--w) * var(--m) / 140 + var(--g) * var(--b));
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  transform: translateX(calc(-50% + 0.5px));
-  white-space: nowrap;
-  --b: 0;
+  top: 0;
+  bottom: 0;
+  left: calc(100% * var(--m) / 140);
+  width: 1px;
+  --grid: transparent;
 }
 .axis > span::after {
   content: "";
-  width: 1px;
-  height: 0.3125rem;
-  margin-top: 0.1875rem;
-  background: var(--seg);
+  position: absolute;
+  inset: var(--tick) 0 0;
+  background: linear-gradient(var(--seg) 0.25rem, var(--grid) 0);
 }
-.axis > span:nth-child(n+4) { --b: 1; }
-.axis > span:nth-child(n+7) { --b: 3; }
+.axis > span > span {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
 .axis > span:nth-child(1) { --m: 0; }
 .axis > span:nth-child(2) { --m: 8; }
 .axis > span:nth-child(3) { --m: 20; }
@@ -213,70 +213,79 @@ h1 {
 .axis > span:nth-child(10) { --m: 104; }
 .axis > span:nth-child(11) { --m: 116; }
 .axis > span:nth-child(12) { --m: 128; }
-.axis > span:nth-child(13) { --m: 140; }
-/* The two ends: 2015 starts at the left edge, now ends at the arrowhead. */
-.axis > span:first-child { align-items: flex-start; transform: none; }
-.axis > span:last-child { align-items: flex-end; transform: translateX(-100%); color: var(--accent); }
-.axis > span:last-child::after { background: none; }
-/* Phones: a label every three years, 2015 to now. */
-.axis > span:not(:nth-child(3n+1)) span { display: none; }
+/* The two ends: 2015 starts at the left edge; now is open, at the arrowhead. */
+.axis > span:first-child > span { left: 0; transform: none; }
+.axis > span:last-child { left: auto; right: 0; }
+.axis > span:last-child::after { content: none; }
+.axis > span:last-child > span { left: auto; right: 0; transform: none; color: var(--accent); }
+/* A label every three years, 2015 to now. */
+.axis > span:nth-child(3n+1) { --grid: var(--line); }
+.axis > span:not(:nth-child(3n+1)) > span { display: none; }
 
-.track { display: grid; gap: 1.6rem; counter-reset: seg; }
-.track li {
+/* Phones and tablets: the four bars step down through four lanes under the
+   scale, and the jobs follow in the same order. */
+.track {
   display: grid;
-  grid-template-columns: repeat(140, minmax(0, 1fr));
-  counter-increment: seg;
+  row-gap: 1.15rem;
+  padding-top: calc(var(--scale) + 4 * var(--lane) + 1rem);
 }
-.track li::before {
-  content: "";
-  grid-area: 1 / 1 / 2 / -1;
-  align-self: center;
-  height: 1px;
-  background: var(--line);
-}
-/* --l and --r are the shifts of a segment's left and right edge from its grid
-   lines, in gaps. In the rows the stretch is a marker under the scale, lighter
-   than the bar. */
-.track li:nth-child(1) { --l: 0; --r: 0.45; }
-.track li:nth-child(2) { --l: 0.55; --r: 0.264286; }
-.track li:nth-child(3) { --l: 0.735714; --r: -0.542857; }
-.track li:nth-child(4) { --l: 1.542857; --r: 0; }
 .seg {
-  grid-row: 1;
-  height: 0.25rem;
-  margin-left: calc(var(--g) * var(--l));
-  margin-right: calc(var(--g) * var(--r));
+  position: absolute;
+  top: calc(var(--scale) + var(--i) * var(--lane) + (var(--lane) - var(--bar-h)) / 2);
+  left: calc(100% * var(--s) / 140);
+  width: calc(100% * var(--n) / 140);
+  height: var(--bar-h);
   border-radius: 1px;
   background: var(--seg);
 }
-.track li:nth-child(1) .seg { grid-column: 1 / 22; }
-.track li:nth-child(2) .seg { grid-column: 22 / 60; }
-.track li:nth-child(3) .seg { grid-column: 60 / 69; }
-.track li:nth-child(4) .seg { grid-column: 69 / 141; background: var(--bar); }
-.card { display: contents; }
-.head { grid-column: 1 / -1; margin-top: 0.75rem; }
+.track li:nth-child(4) .seg {
+  background: var(--accent);
+  clip-path: polygon(0 0, calc(100% - 0.3rem) 0, 100% 50%, calc(100% - 0.3rem) 100%, 0 100%);
+}
+/* The step from the end of one bar down to the start of the next. */
+.track li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: calc(var(--scale) + var(--i) * var(--lane) + (var(--lane) + var(--bar-h)) / 2);
+  left: calc(100% * (var(--s) + var(--n)) / 140);
+  width: 1px;
+  height: calc(var(--lane) - var(--bar-h));
+  background: var(--seg);
+}
+/* Each bar carries the number of its job. */
+.track li::before {
+  content: counter(job, decimal-leading-zero);
+  content: counter(job, decimal-leading-zero) / "";
+  position: absolute;
+  top: calc(var(--scale) + var(--i) * var(--lane));
+  left: calc(100% * (var(--s) + var(--n)) / 140 + 0.3rem);
+  font: 400 0.6875rem/var(--lane) var(--mono);
+  color: var(--soft);
+}
+.track li:last-child::before {
+  left: auto;
+  right: calc(100% * (140 - var(--s)) / 140 + 0.3rem);
+  color: var(--accent);
+}
 .when b { font-weight: 400; color: var(--ink); }
 .track li:nth-child(4) .when b { color: var(--accent); }
 h3 { font-size: 0.9375rem; font-weight: 600; line-height: 1.35; margin-top: 0.15rem; }
 .job, .note { font-size: 0.9375rem; line-height: 1.45; }
 .job { color: var(--soft); }
-.note { grid-column: 1 / -1; margin-top: 0.45rem; }
+.note { margin-top: 0.4rem; }
 
 /* ---------- Lists ---------- */
 .list li {
   display: grid;
   grid-template-columns: 3rem minmax(0, 1fr);
   align-items: baseline;
-  padding: 0.34rem 0;
   font-size: 0.9375rem;
-  line-height: 1.5;
+  line-height: 1.45;
 }
-.list li + li { border-top: 1px solid var(--line); }
+.list li + li { margin-top: 0.5rem; }
 .list.dated li { grid-template-columns: 5.25rem minmax(0, 1fr); }
-.list li:first-child { padding-top: 0; }
-.list li:last-child { padding-bottom: 0; }
 .small { font-size: 0.9375rem; line-height: 1.5; }
-.small + .list { margin-top: 0.34rem; padding-top: 0.34rem; border-top: 1px solid var(--line); }
+.small + .list { margin-top: 0.75rem; }
 
 /* ---------- Contact ---------- */
 footer { padding-bottom: clamp(1.5rem, 4vw, 2rem); }
@@ -285,16 +294,24 @@ footer { padding-bottom: clamp(1.5rem, 4vw, 2rem); }
 .contact span { display: block; }
 .contact a { padding-block: 0.25em; }
 
-/* ---------- From 40em: role on one line, career rows in two columns ---------- */
+/* ---------- From 40em: role on one line, each job in two columns ---------- */
 @media print, (min-width: 40em) {
   .role span { display: inline; }
   .role i { display: inline; margin: 0 0.5em; }
   .identity { margin-top: 1.75rem; }
-  /* Room for a label every two years. */
-  .axis > span:nth-child(n) span { display: none; }
-  .axis > span:nth-child(odd) span { display: block; }
-  .head { grid-column: 1 / 58; }
-  .note { grid-column: 62 / -1; margin-top: 0.75rem; }
+  /* Room for a label every two years, and for the sentence beside the job. */
+  .axis > span:nth-child(n) { --grid: transparent; }
+  .axis > span:nth-child(n) > span { display: none; }
+  .axis > span:nth-child(odd) { --grid: var(--line); }
+  .axis > span:nth-child(odd) > span { display: block; }
+  .track li {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    column-gap: var(--gap);
+    align-items: baseline;
+  }
+  .card { display: contents; }
+  .note { margin-top: 0; }
   .contact { line-height: 1.6; text-wrap: balance; }
   .contact span { display: inline; }
   .contact a { padding-block: 0; }
@@ -370,7 +387,8 @@ footer { padding-bottom: clamp(1.5rem, 4vw, 2rem); }
      bottom edge, and never gets taller than twice its width. */
   .portrait { width: auto; aspect-ratio: auto; container-type: inline-size; }
   .portrait img { max-height: 200cqi; }
-  .cols.now { grid-template-columns: minmax(0, 3fr) minmax(0, 1fr); }
+  /* Off duty starts on the left edge of the career chart. */
+  .cols.now { grid-template-columns: minmax(0, 1fr) var(--cw); }
   /* Where line boxes cannot be trimmed, the intro is pulled up by the space
      above its capitals and the row ends about on its last baseline. */
   .identity { padding-bottom: 0.41em; }
@@ -381,81 +399,69 @@ footer { padding-bottom: clamp(1.5rem, 4vw, 2rem); }
   }
 }
 
-/* ---------- From 58em: one bar, each job hanging from the start of its segment ---------- */
-@media print, (min-width: 58em) {
-  @supports (grid-template-columns: subgrid) {
-    /* Rows: the cards above, the year scale, the bar, the cards below. */
-    .chart {
-      display: grid;
-      grid-template-columns: repeat(140, minmax(0, 1fr));
-      grid-template-rows: auto var(--rail) auto auto;
-      --g: 4px;
-      --bar-h: 0px;
-    }
-    .axis { grid-area: 2 / 1 / 3 / -1; height: auto; margin: 0; }
-    .axis::after { content: none; }
-    /* 2015 stands beside the rule of the first card, in line with its text. */
-    .axis > span:first-child { padding-left: calc(0.75rem + 2px); }
-    .axis > span:first-child::after { background: none; }
-    .track {
-      grid-area: 1 / 1 / -1 / -1;
-      grid-template-columns: subgrid;
-      grid-template-rows: subgrid;
-      gap: 0;
-    }
-    .track li {
-      grid-column: 1 / -1;
-      grid-row: 1 / -1;
-      grid-template-columns: subgrid;
-      grid-template-rows: subgrid;
-    }
-    .track li::before { content: none; }
-    .seg { grid-row: 3; height: 0.625rem; border-radius: 2px; }
-    .track li:nth-child(4) .seg {
-      clip-path: polygon(0 0, calc(100% - 0.4rem) 0, 100% 50%, calc(100% - 0.4rem) 100%, 0 100%);
-    }
-    /* The rule on the left of a card runs into the start of its segment. Cards
-       fill their row, so the two rules above start level and the two below
-       end level whatever the line counts are. */
-    .card {
-      display: flex;
-      flex-direction: column;
-      margin-left: calc(var(--g) * var(--l));
-      padding: 0 1.25rem 0 0.75rem;
-      border-left: 2px solid var(--seg);
-    }
-    .track li:nth-child(odd) .card {
-      grid-row: 1 / 3;
-      justify-content: flex-end;
-      padding-bottom: calc(var(--rail) + 0.75rem);
-    }
-    .track li:nth-child(even) .card { grid-row: 4; padding-top: 0.8rem; }
-    .track li:nth-child(1) .card { grid-column: 1 / 60; }
-    .track li:nth-child(2) .card { grid-column: 22 / 69; padding-right: 0.75rem; }
-    /* The short one: kept narrow so it reads as a note on its own segment, not
-       as a title for the long one beside it. */
-    .track li:nth-child(3) .card { grid-column: 60 / -1; max-width: 19.5rem; }
-    .track li:nth-child(4) .card { grid-column: 69 / -1; padding-right: 0; border-color: var(--bar); }
-    .head { margin: 0; }
-    .note { margin: 0.4rem 0 0; max-width: 31rem; }
+/* ---------- From 64em: one row per job, its bar beside it on the shared scale ---------- */
+@media print, (min-width: 64em) {
+  main { --cw: 34%; }
+  /* The year labels stand on the line of the section title. */
+  .chart { --scale: 1.775rem; --tick: 1.3rem; --bar-h: 0.625rem; margin-top: calc(-1 * var(--scale)); }
+  .axis { width: var(--cw); height: auto; bottom: 0; line-height: 1.125rem; }
+  .axis > span:nth-child(n) { --grid: transparent; }
+  .axis > span:nth-child(n) > span { display: none; }
+  .axis > span:nth-child(3n+1) { --grid: var(--line); }
+  .axis > span:nth-child(3n+1) > span { display: block; }
+  .track { row-gap: 0.875rem; padding-top: var(--scale); }
+  .track li {
+    position: relative;
+    grid-template-columns: 25% minmax(0, 1fr) var(--cw);
+    column-gap: 1.5rem;
+  }
+  .track li::before { content: none; }
+  .head { grid-area: 1 / 1; }
+  .note { grid-area: 1 / 2; }
+  /* Level with the dates that open the row. */
+  .seg {
+    position: relative;
+    top: auto;
+    left: auto;
+    grid-area: 1 / 3;
+    align-self: start;
+    margin: calc((1.3rem - var(--bar-h)) / 2) 0 0 calc(100% * var(--s) / 140);
+    height: var(--bar-h);
+  }
+  .track li:not(:last-child)::after {
+    top: calc((1.3rem + var(--bar-h)) / 2);
+    left: auto;
+    right: calc(var(--cw) * (140 - var(--s) - var(--n)) / 140 - 1px);
+    height: calc(100% + 0.875rem - var(--bar-h));
+  }
+  /* The year lines stop under the last bar. */
+  .track li:last-child::after {
+    content: "";
+    position: relative;
+    grid-area: 1 / 3;
+    align-self: stretch;
+    margin: 1.6rem 0 -2px;
+    background: var(--bg);
   }
 }
 
 /* ---------- Motion ---------- */
 @media screen and (prefers-reduced-motion: no-preference) {
   a { transition: color 0.15s ease, text-decoration-color 0.15s ease; }
-  .seg, .axis::after { transform-origin: 0 50%; animation: draw 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+  .seg { transform-origin: 0 50%; animation: draw 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
   .track li:nth-child(2) .seg { animation-delay: 0.1s; }
   .track li:nth-child(3) .seg { animation-delay: 0.2s; }
   .track li:nth-child(4) .seg { animation-delay: 0.3s; }
+  .track li:not(:last-child)::after { animation: step 0.3s ease calc(0.5s + var(--i) * 0.1s) both; }
   @keyframes draw { from { transform: scaleX(0); } }
+  @keyframes step { from { opacity: 0; } }
 }
 
 /* ---------- Print: one page, light, addresses spelled out ---------- */
 @media print {
   @page { size: A4; margin: 13mm 14mm; }
   :root {
-    --bg: #fff; --ink: #000; --soft: #333; --line: #bbb; --accent: #0b5e58; --seg: #666;
+    --bg: #fff; --ink: #000; --soft: #333; --line: #bbb; --accent: #4c1d95; --seg: #666;
     color-scheme: light;
     font-size: 9.75px;
   }
@@ -465,7 +471,7 @@ footer { padding-bottom: clamp(1.5rem, 4vw, 2rem); }
   footer { padding-bottom: 0; }
   .band { margin-top: 1.5rem; padding-top: 1rem; }
   .axis { font-size: 0.75rem; }
-  .seg, .card, .axis::after, .intro blockquote { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .intro blockquote { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   section, .track li, .list li { break-inside: avoid; }
   a { color: inherit; }
   a[href^="http"]::after {
@@ -512,7 +518,7 @@ footer { padding-bottom: clamp(1.5rem, 4vw, 2rem); }
     <div class="axis" aria-hidden="true"><span><span>2015</span></span><span><span>2016</span></span><span><span>2017</span></span><span><span>2018</span></span><span><span>2019</span></span><span><span>2020</span></span><span><span>2021</span></span><span><span>2022</span></span><span><span>2023</span></span><span><span>2024</span></span><span><span>2025</span></span><span><span>2026</span></span><span><span>now</span></span></div>
     <ol class="track">
       <li>
-        <span class="seg"></span>
+        <span class="seg" aria-hidden="true"></span>
         <div class="card">
           <div class="head">
             <p class="when"><b>01</b> May 2015 – Jan 2017</p>
@@ -523,7 +529,7 @@ footer { padding-bottom: clamp(1.5rem, 4vw, 2rem); }
         </div>
       </li>
       <li>
-        <span class="seg"></span>
+        <span class="seg" aria-hidden="true"></span>
         <div class="card">
           <div class="head">
             <p class="when"><b>02</b> Feb 2017 – Mar 2020</p>
@@ -534,7 +540,7 @@ footer { padding-bottom: clamp(1.5rem, 4vw, 2rem); }
         </div>
       </li>
       <li>
-        <span class="seg"></span>
+        <span class="seg" aria-hidden="true"></span>
         <div class="card">
           <div class="head">
             <p class="when"><b>03</b> Apr 2020 – Dec 2020</p>
@@ -545,7 +551,7 @@ footer { padding-bottom: clamp(1.5rem, 4vw, 2rem); }
         </div>
       </li>
       <li>
-        <span class="seg"></span>
+        <span class="seg" aria-hidden="true"></span>
         <div class="card">
           <div class="head">
             <p class="when"><b>04</b> Jan 2021 – now</p>
@@ -562,7 +568,7 @@ footer { padding-bottom: clamp(1.5rem, 4vw, 2rem); }
   <div class="band cols now">
     <section aria-labelledby="t-now">
       <h2 id="t-now">Now</h2>
-      <p>I’m building Sentinel, the SUSE Security Team’s open-source platform for <span class="nb">security-update</span> management (<a href="https://github.com/vulnwatch/sentinel">backend</a>, <a href="https://github.com/vulnwatch/sentinel-aura">web UI</a>). I conceived it and I’m building it alone with LLM coding agents, working spec-first inside an agent harness I designed. It’s still in development, and in the coming months it will replace the team’s current platforms.</p>
+      <p>I’m building Sentinel, the SUSE Security Team’s open-source platform for <span class="nb">security-update</span> management (<a href="https://github.com/vulnwatch/sentinel">backend</a>, <a class="nb" href="https://github.com/vulnwatch/sentinel-aura">web UI</a>). I conceived it and I’m building it alone with LLM coding agents, working spec-first inside an agent harness I designed. It’s still in development, and in the coming months it will replace the team’s current platforms.</p>
     </section>
     <section aria-labelledby="t-off">
       <h2 id="t-off">Off duty</h2>

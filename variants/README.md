@@ -9,7 +9,7 @@ be finished and moved to `index.html`; this folder is removed at cutover.
 | `v2-paper.html` | Warm paper, Newsreader serif, brick-red accent, career as an engraved ruler |
 | `v3-swiss.html` | White, black and cobalt, Archivo, strict grid, career as solid proportional blocks |
 | `v4-nightline.html` | Navy and amber, IBM Plex, identity column on the right, career as a transit line |
-| `v5-system.html` | No embedded fonts, follows the light or dark preference, career as a stepped Gantt |
+| `v5-system.html` | No embedded fonts, follows the light or dark preference, violet accent, career as a stepped Gantt |
 
 ## Open them
 

@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'">
+<title>Gianluca Gabrielli – Security engineer at SUSE</title>
+<meta name="description" content="Personal site of Gianluca Gabrielli, security engineer at SUSE, based in San Benedetto del Tronto, Italy.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#0B1220">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230B1220'/%3E%3Cpath d='M5 16h12' stroke='%23F5B942' stroke-width='3' stroke-linecap='round'/%3E%3Ccircle cx='21.5' cy='16' r='5' fill='none' stroke='%23F5B942' stroke-width='3'/%3E%3C/svg%3E">
+<style>
+@font-face { font-family: "IBM Plex Sans"; font-style: normal; font-weight: 400; src: url({{font:ibm-plex-sans-400}}) format("woff2"); font-display: swap; }
+@font-face { font-family: "IBM Plex Sans"; font-style: italic; font-weight: 400; src: url({{font:ibm-plex-sans-400-italic}}) format("woff2"); font-display: swap; }
+@font-face { font-family: "IBM Plex Sans"; font-style: normal; font-weight: 500; src: url({{font:ibm-plex-sans-500}}) format("woff2"); font-display: swap; }
+@font-face { font-family: "IBM Plex Sans"; font-style: normal; font-weight: 600; src: url({{font:ibm-plex-sans-600}}) format("woff2"); font-display: swap; }
+@font-face { font-family: "IBM Plex Mono"; font-style: normal; font-weight: 500; src: url({{font:ibm-plex-mono-500}}) format("woff2"); font-display: swap; }
+
+:root {
+  color-scheme: dark;
+  --bg: #0B1220;       /* deep navy */
+  --ink: #F1EEE7;      /* name, lead, organisation names */
+  --text: #C5CBD7;     /* running text */
+  --muted: #98A3B9;    /* secondary text and labels */
+  --dim: #8591A9;      /* year labels on the line */
+  --rule: #202C47;     /* hairlines between sections */
+  --s1: #5A6B8E;       /* the line, 2015 to 2017: one slate tint per past job, */
+  --s2: #8494B8;       /* 2017 to 2020           lighter towards today; the     */
+  --s3: #B3BED6;       /* 2020                   station and stem share it      */
+  --amber: #F5B942;
+  --sans: "IBM Plex Sans", ui-sans-serif, system-ui, "Segoe UI", Helvetica, Arial, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --side: 20px;
+  --gap: 40px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--bg); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 400 15px/1.6 var(--sans);
+  font-kerning: normal;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+::selection { background: var(--amber); color: var(--bg); }
+h1, h2, h3, p, ol, ul, blockquote { margin: 0; padding: 0; }
+ol, ul { list-style: none; }
+p { text-wrap: pretty; }
+.nb { white-space: nowrap; }
+
+a {
+  color: var(--amber);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: rgb(245 185 66 / .5);
+  text-underline-offset: .22em;
+  border-radius: 2px;
+  transition: text-decoration-color .15s ease;
+}
+a:hover { text-decoration-color: var(--amber); }
+a:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; text-decoration-color: transparent; }
+
+/* ---------- page frame ---------- */
+.page {
+  width: min(100% - 2 * var(--side), 1120px);
+  margin-inline: auto;
+  padding: 28px 0 32px;
+}
+
+/* ---------- identity ---------- */
+h1 {
+  font: 600 calc((100vw - 2 * var(--side)) / 7.72)/1 var(--sans);   /* one line, as wide as the photo */
+  letter-spacing: -.025em;
+  margin-left: -.045em;   /* optical: the G has a wide left side bearing */
+  color: var(--ink);
+  white-space: nowrap;
+}
+.role {
+  margin-top: 14px;
+  font: 500 12.5px/1.65 var(--mono);
+  color: var(--muted);
+}
+.role span { display: block; }
+.role .r1 { color: var(--ink); }
+.photo {
+  position: relative;
+  margin-top: 22px;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  border-radius: 2px;
+  background: #111A2C;
+}
+.photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 55% 0;   /* the source is cut just above the hair: never crop the top */
+  display: block;
+}
+
+/* ---------- intro ---------- */
+.intro { margin-top: 30px; font-size: 17px; line-height: 1.65; }
+.intro p { max-width: 41em; margin-bottom: 16px; }
+.intro .lead {
+  display: block;
+  margin-bottom: 16px;
+  font: 500 23px/1.3 var(--sans);
+  letter-spacing: -.012em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+.intro .says { margin-bottom: 12px; }
+.intro blockquote {
+  max-width: 31em;
+  margin-bottom: 18px;
+  padding-left: 20px;
+  border-left: 2px solid var(--amber);
+  font: italic 400 19px/1.5 var(--sans);
+  color: var(--ink);
+}
+.intro blockquote p { max-width: none; margin: 0; text-indent: -.42em; text-wrap: balance; }
+.intro > :last-child { margin-bottom: 0; text-wrap: wrap; }   /* full measure; the no-break span keeps three words on the last line */
+
+/* ---------- sections ---------- */
+h2 {
+  margin-bottom: 16px;
+  font: 500 11.5px/1.2 var(--mono);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.career, .more { margin-top: 36px; padding-top: 22px; border-top: 1px solid var(--rule); }
+
+/* ---------- career: the line ----------
+   .rail is a box without height; y = 0 is the top edge of the line.
+   Every mark on it is placed by its month since May 2015 (--m, 0 to 140). */
+.track { display: grid; grid-template-columns: minmax(0, 1fr); }
+.rail { position: relative; z-index: 1; height: 0; margin: 32px 0 26px; pointer-events: none; }
+.rail span { position: absolute; display: block; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.ln { left: calc(var(--m) / 140 * 100%); width: calc(var(--n) / 140 * 100%); top: 0; border-top: 3px solid var(--c); }   /* borders, so the line also prints */
+.s1 { --c: var(--s1); }
+.s2 { --c: var(--s2); }
+.s3 { --c: var(--s3); }
+.cur { --c: var(--amber); }
+.yr {
+  left: calc(var(--m) / 140 * 100%);
+  bottom: 10px;
+  transform: translateX(-50%);
+  font: 500 11px/1 var(--mono);
+  color: var(--dim);
+}
+.yr.even { display: none; }   /* small screens: a label every second year */
+.yr.now { left: auto; right: -7px; transform: none; color: var(--amber); }
+.tk { left: calc(var(--m) / 140 * 100%); top: -5px; height: 5px; border-left: 1px solid var(--c); }
+.st {
+  left: calc(var(--m) / 140 * 100%);
+  top: -4px;
+  width: 11px;
+  height: 11px;
+  margin-left: -5px;
+  border: 2px solid var(--c);
+  border-radius: 50%;
+  background: var(--bg);
+}
+.end {
+  right: -7px;
+  top: -6px;
+  width: 15px;
+  height: 15px;
+  border: 2px solid var(--amber);
+  border-radius: 50%;
+  background: var(--bg);
+}
+.end::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border: 1px solid var(--amber);
+  border-radius: 50%;
+  opacity: 0;
+}
+@keyframes pulse {
+  0% { transform: scale(1); opacity: .6; }
+  70%, 100% { transform: scale(1.8); opacity: 0; }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  .end::after { animation: pulse 3.6s ease-out infinite; }
+}
+
+/* ---------- career: the stops (small screens: a stop list) ---------- */
+.stops { display: grid; grid-template-columns: minmax(0, 1fr); }
+.stop { position: relative; padding: 0 0 22px 20px; border-left: 1px solid var(--c); }
+.stop::before {
+  content: "";
+  position: absolute;
+  left: -6px;
+  top: 0;
+  width: 11px;
+  height: 11px;
+  border: 2px solid var(--c);
+  border-radius: 50%;
+  background: var(--bg);
+}
+.stop.cur { padding-bottom: 0; }
+.when { margin-top: -3px; font: 500 11.5px/16px var(--mono); color: var(--muted); }
+.stop.cur .when { color: var(--amber); }
+h3 { margin-top: 5px; font: 600 15px/1.35 var(--sans); color: var(--ink); }
+.what { margin-top: 1px; font-size: 14px; line-height: 1.45; color: var(--muted); }
+.did { margin-top: 7px; font-size: 14.5px; line-height: 1.55; }
+
+/* ---------- lower sections ---------- */
+.more, .grp { display: grid; grid-template-columns: minmax(0, 1fr); row-gap: 30px; align-content: start; }
+.more { padding-bottom: 30px; border-bottom: 1px solid var(--rule); }
+.rows li { display: grid; grid-template-columns: var(--key) minmax(0, 1fr); column-gap: 12px; align-items: baseline; margin-top: 8px; font-size: 14px; line-height: 1.5; }
+.rows li:first-child { margin-top: 0; }
+.rows .k { font: 500 11.5px/1.5 var(--mono); color: var(--muted); white-space: nowrap; }
+.rows .v { text-wrap: balance; }
+.rows .th { display: block; text-wrap: balance; }
+.cred .rows { --key: 4ch; padding-top: 2px; }   /* first baseline level with the paragraphs beside it */
+.comm .rows { --key: 8ch; padding-top: 14px; }
+
+/* ---------- contact ---------- */
+footer { margin-top: 22px; }
+footer p { font-size: 16px; line-height: 1.9; color: var(--ink); }
+
+/* ---------- from 600 px: two-part header, paired lists ---------- */
+@media (min-width: 600px), print {
+  :root { --side: 32px; }
+  .page { padding-top: 44px; }
+  header { display: grid; grid-template-columns: minmax(0, 1fr) clamp(150px, 24vw, 200px); grid-template-rows: auto 1fr; column-gap: var(--gap); }
+  h1 { grid-column: 1; grid-row: 1; font-size: clamp(56px, 9.4vw, 76px); line-height: .96; white-space: normal; text-box: trim-start cap alphabetic; }
+  h1 span { display: block; }
+  .role { grid-column: 1; grid-row: 2; margin-top: 18px; }
+  .photo { grid-column: 2; grid-row: 1 / 3; margin-top: 0; aspect-ratio: auto; min-height: 150px; }
+  .intro { margin-top: 36px; }
+  .intro .lead { font-size: 27px; }
+  .yr.even { display: block; }
+  .stops { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--gap); row-gap: 26px; }
+  .stop, .stop.cur { align-self: start; padding: 0 0 0 20px; }   /* each stem ends with its text */
+  footer p { line-height: 1.6; }
+}
+
+/* ---------- from 720 px: the lower sections in two groups, each flowing on its own ---------- */
+@media (min-width: 720px), print {
+  .more { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--gap); }
+}
+
+/* ---------- from 960 px: the full layout ----------
+   One grid for the whole page: two equal columns and a narrow rail on the
+   right. The intro spans the two columns and opens the page; name, role
+   line and photo sit in the rail. */
+@media (min-width: 960px), print {
+  :root { --side: 40px; --gap: clamp(40px, 4.4vw, 64px); --idcol: 280px; }
+  .page {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) var(--idcol);
+    column-gap: var(--gap);
+    padding: 52px 0 40px;
+  }
+  main { display: contents; }
+
+  /* The intro sets the height of the first row. The header stretches to it
+     and the photo takes what is left under the name and the role line, so
+     photo and intro always end together. */
+  header { grid-column: 3; grid-row: 1; display: flex; flex-direction: column; }
+  h1 { font-size: calc(var(--idcol) / 3.84); line-height: .95; }
+  .role { margin-top: 18px; }
+  .photo { flex: 1 1 0; min-height: 220px; margin-top: 22px; }
+  .intro { grid-column: 1 / 3; grid-row: 1; margin-top: 0; }
+  .intro .lead { margin-bottom: 20px; font-size: 28px; line-height: 1.27; text-box: trim-start cap alphabetic; }
+  .intro blockquote { margin-block: 2px 20px; font-size: 20px; line-height: 1.45; }
+  .intro > :last-child { text-box: trim-end cap alphabetic; }   /* the photo ends on the last baseline */
+
+  .career, .more, footer { grid-column: 1 / -1; }
+  .career { margin-top: 36px; }
+
+  /* The line with its stops above and below. Four columns in the ratio of
+     the months; a stop starts at its station and may run over the next
+     segment, because that one's text sits on the other side of the line.
+     What ties a block to its stretch of the line is the tint: segment,
+     station ring and stem share one colour, and the next ring ends it. */
+  .track {
+    display: grid;
+    grid-template-columns: minmax(0, 21fr) minmax(0, 38fr) minmax(0, 9fr) minmax(0, 72fr);
+    grid-template-rows: auto auto;
+  }
+  .rail { grid-column: 1 / -1; grid-row: 1; align-self: end; margin: 0; }
+  .stops { grid-column: 1 / -1; grid-row: 1 / 3; grid-template-columns: subgrid; grid-template-rows: subgrid; column-gap: 0; row-gap: 0; }
+  .stop, .stop.cur { padding: 0 28px 0 14px; }
+  .stop::before { display: none; }   /* the stations are on the line now */
+  .when { margin-top: 0; }
+  .stop:nth-child(odd) { grid-row: 1; align-self: end; padding-bottom: 32px; }
+  .stop:nth-child(even) { grid-row: 2; align-self: start; padding-top: 20px; }
+  .stop:nth-child(1) { grid-column: 1 / 3; }
+  .stop:nth-child(2) { grid-column: 2 / 4; }
+  .stop:nth-child(3) { grid-column: 3 / 5; }
+  .stop:nth-child(4) { grid-column: 4 / 5; padding-right: 0; }
+  .stop:nth-child(1) > * { max-width: 300px; }   /* the upper stops are compact blocks beside their stems, */
+  .stop:nth-child(3) > * { max-width: 250px; }   /* so the short 2020 job ends near the 2023 tick           */
+  .did { text-wrap: balance; }
+  .stop.cur .did { text-wrap: pretty; }
+
+  .more { margin-top: 36px; padding-bottom: 32px; }
+  footer { margin-top: 24px; }
+}
+/* From 1050 px the intro column is wide enough for the larger type. Below
+   that the smaller size keeps the intro short, so the photo that fills the
+   rest of the rail stays close to the 4:5 of the picture. */
+@media (min-width: 1050px) {
+  .intro { font-size: 18px; }
+  .intro .lead { font-size: 30px; }
+  .intro blockquote { font-size: 21px; }
+}
+/* From 1200 px the page has its full width (1120 px) and the lower sections
+   stand in three columns. The widths follow the text: the credentials need
+   300 px to keep the thesis title on two lines, the talks 351 px to keep
+   three of them on one line each, and the paragraph column gets the rest.
+   Off duty closes the first column and the list rows share out the few
+   pixels of slack, so the three columns end on the same line. */
+@media (min-width: 1200px), print {
+  .more { grid-template-columns: minmax(0, 366fr) minmax(0, 312fr) minmax(0, 362fr); grid-template-rows: auto 1fr; column-gap: 40px; row-gap: 26px; }
+  .grp { display: contents; }
+  .now { grid-column: 1; grid-row: 1; }
+  .off { grid-column: 1; grid-row: 2; align-self: end; }
+  .cred { grid-column: 2; grid-row: 1 / 3; }
+  .comm { grid-column: 3; grid-row: 1 / 3; }
+  .cred, .comm, .rows { display: flex; flex-direction: column; }
+  .rows { flex: 1 0 auto; justify-content: space-between; }
+  .comm .rows { padding-top: 22px; }
+}
+@supports not (grid-template-columns: subgrid) {
+  @media (min-width: 960px), print { .stops { display: contents; } }
+}
+
+/* ---------- print: the full layout on one sheet, dark ink on white ---------- */
+@media print {
+  :root {
+    color-scheme: light;
+    --bg: #fff; --ink: #111; --text: #222; --muted: #4B5263; --dim: #4B5263;
+    --rule: #D4D8DF; --s1: #8C95A5; --s2: #667082; --s3: #3F4754; --amber: #8A5A00;
+    --side: 0px; --gap: 26px; --idcol: 190px;
+  }
+  @page { margin: 10mm 12mm; }
+  html, body { background: #fff; }
+  body { font-size: 11.25px; line-height: 1.48; }
+  .page { width: auto; padding: 0 8px; }
+  .role { margin-top: 10px; font-size: 10px; }
+  .photo { min-height: 0; margin-top: 12px; background: none; }
+  .intro { font-size: 12.25px; line-height: 1.5; }
+  .intro p { margin-bottom: 8px; }
+  .intro .lead { margin-bottom: 10px; font-size: 19px; }
+  .intro .says { margin-bottom: 7px; }
+  .intro blockquote { margin-block: 0 10px; padding-left: 14px; font-size: 14px; }
+  h2 { margin-bottom: 8px; font-size: 9.5px; }
+  .career, .more { margin-top: 13px; padding-top: 11px; }
+  .stop, .stop.cur { padding-right: 18px; padding-left: 10px; }
+  .stop:nth-child(odd) { padding-bottom: 26px; }
+  .stop:nth-child(even) { padding-top: 12px; }
+  .yr { bottom: 8px; font-size: 9.5px; }
+  .when { font-size: 9.5px; line-height: 13px; }
+  h3 { margin-top: 3px; font-size: 12px; }
+  .what, .did { font-size: 10.5px; line-height: 1.45; }
+  .did { margin-top: 4px; }
+  .more { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 12px; padding-bottom: 12px; }
+  .rows li { margin-top: 3px; column-gap: 8px; font-size: 10.5px; line-height: 1.42; }
+  .rows .k { font-size: 9.5px; }
+  .comm .rows { padding-top: 8px; }
+  footer { margin-top: 10px; }
+  footer p { font-size: 11.5px; }
+  a { color: var(--ink); text-decoration: none; }
+  a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 9.5px; color: var(--muted); overflow-wrap: anywhere; }
+  .career, .stop, .more > * { break-inside: avoid; }
+}
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Person",
+  "name": "Gianluca Gabrielli",
+  "url": "https://gianlu.ca/",
+  "jobTitle": "Security engineer",
+  "worksFor": { "@type": "Organization", "name": "SUSE" },
+  "address": { "@type": "PostalAddress", "addressLocality": "San Benedetto del Tronto", "addressCountry": "IT" },
+  "email": "mailto:gianluca.gabrielli@protonmail.com",
+  "alumniOf": { "@type": "CollegeOrUniversity", "name": "University of Camerino" },
+  "sameAs": ["https://linkedin.com/in/gianlucagabrielli", "https://github.com/StayPirate"]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header>
+  <h1><span>Gianluca</span> <span>Gabrielli</span></h1>
+  <p class="role"><span class="r1">Security engineer at SUSE</span> <span>San Benedetto del Tronto, Italy</span></p>
+  <div class="photo"><img data-photo src="{{photo}}" alt="Portrait of Gianluca Gabrielli" width="400" height="500"></div>
+</header>
+
+<main>
+  <div class="intro" data-intro>
+    <p><span class="lead">Computer fanatic. The trait I love most about myself is curiosity.</span>
+    Thanks to this, from the age of eight I’ve experimented, first, and then studied everything I could about computer science. Its incredible complexity never stops giving us ever-growing opportunity to understand how computers work.</p>
+    <p>It’s obvious that I quickly became addicted to GNU/Linux and open source software: I felt, and still do feel, the need to know exactly what happens inside my –and maybe your– computer. A never-stop-learning attitude let me improve myself every day.</p>
+    <p class="says">My grandfather used to say:</p>
+    <blockquote><p>“If at the end of the day you realize that you’ve learned something new, even a simple thing that a day earlier you didn’t know, then you didn’t waste your day”.</p></blockquote>
+    <p>Since he’s gone, I’ve been trying to put that into practice and never let a day pass by without having expanded my knowledge. Hopefully, one day I’ll turn into a man as great <span class="nb">as he was.</span></p>
+  </div>
+
+  <section class="career" aria-labelledby="h-career">
+    <h2 id="h-career">Career</h2>
+    <div class="track" data-track>
+      <div class="rail" aria-hidden="true">
+        <span class="ln s1" style="--m:0;--n:21"></span>
+        <span class="ln s2" style="--m:21;--n:38"></span>
+        <span class="ln s3" style="--m:59;--n:9"></span>
+        <span class="ln cur" style="--m:68;--n:72"></span>
+        <span class="tk s1" style="--m:8"></span>
+        <span class="tk s2" style="--m:32"></span>
+        <span class="tk s2" style="--m:44"></span>
+        <span class="tk s2" style="--m:56"></span>
+        <span class="tk cur" style="--m:80"></span>
+        <span class="tk cur" style="--m:92"></span>
+        <span class="tk cur" style="--m:104"></span>
+        <span class="tk cur" style="--m:116"></span>
+        <span class="tk cur" style="--m:128"></span>
+        <span class="yr even" style="--m:8">2016</span>
+        <span class="yr odd" style="--m:20">2017</span>
+        <span class="yr even" style="--m:32">2018</span>
+        <span class="yr odd" style="--m:44">2019</span>
+        <span class="yr even" style="--m:56">2020</span>
+        <span class="yr odd" style="--m:68">2021</span>
+        <span class="yr even" style="--m:80">2022</span>
+        <span class="yr odd" style="--m:92">2023</span>
+        <span class="yr even" style="--m:104">2024</span>
+        <span class="yr odd" style="--m:116">2025</span>
+        <span class="yr even" style="--m:128">2026</span>
+        <span class="yr now">now</span>
+        <span class="st s1" style="--m:0"></span>
+        <span class="st s2" style="--m:21"></span>
+        <span class="st s3" style="--m:59"></span>
+        <span class="st cur" style="--m:68"></span>
+        <span class="end"></span>
+      </div>
+      <ol class="stops">
+        <li class="stop s1">
+          <p class="when">May 2015 – Jan 2017</p>
+          <h3>National Research Council, Ancona</h3>
+          <p class="what">Software Engineer</p>
+          <p class="did">I built Django applications for sensor data collected on ENI’s offshore platforms, and administered the site’s servers.</p>
+        </li>
+        <li class="stop s2">
+          <p class="when">Feb 2017 – Mar 2020</p>
+          <h3>Accenture, Prague</h3>
+          <p class="what">Forensic Investigator, Global Cyber Incident Response Team</p>
+          <p class="did">I handled incidents inside Accenture’s own environment end to end, and worked on forensics, threat hunting and red team operations.</p>
+        </li>
+        <li class="stop s3">
+          <p class="when">Apr 2020 – Dec 2020</p>
+          <h3>SUSE, Prague</h3>
+          <p class="what">Cybersecurity Design &amp; Engineering</p>
+          <p class="did">I worked on the security of SUSE’s infrastructure and of its build and release systems.</p>
+        </li>
+        <li class="stop cur">
+          <p class="when">Jan 2021 – now</p>
+          <h3>SUSE, Italy</h3>
+          <p class="what">Software Security Engineer, Linux Security Team</p>
+          <p class="did">I triage, analyze and patch vulnerabilities before they ship, harden packaging and defaults, audit build pipelines, and act as product owner for a team of 8 developers building internal automation platforms.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <div class="more">
+    <div class="grp">
+      <section class="now" aria-labelledby="h-now">
+        <h2 id="h-now">Now: Sentinel</h2>
+        <p>I’m building Sentinel, the SUSE Security Team’s open-source platform for security-update management (<a href="https://github.com/vulnwatch/sentinel">backend</a>, <a href="https://github.com/vulnwatch/sentinel-aura">web UI</a>). I conceived it and I’m building it alone with LLM coding agents, working spec-first inside an agent harness I designed. It’s still in development, and in the coming months it will replace the team’s current platforms.</p>
+      </section>
+
+      <section class="cred" aria-labelledby="h-cred">
+        <h2 id="h-cred">Credentials</h2>
+        <ul class="rows">
+          <li><span class="k">2019</span><span class="v">GIAC Certified Incident Handler (GCIH)</span></li>
+          <li><span class="k">2018</span><span class="v">GIAC Penetration Tester (GPEN)</span></li>
+          <li><span class="k">2015</span><span class="v">BSc in Computer Science, University of Camerino. <span class="th">Thesis: <a href="https://gianlu.ca/static/MITM_Attack_with_Patching_Binaries_on_the_Fly_by_Adding_Shellcodes.pdf">MITM Attack with Patching Binaries on the Fly by Adding Shellcodes</a></span></span></li>
+          <li><span class="k">2015</span><span class="v">CLUSIT “Innovating Information Security” thesis award</span></li>
+          <li><span class="k">2014</span><span class="v">Second place with my team at the IISFA Cybercop competition</span></li>
+        </ul>
+      </section>
+    </div>
+
+    <div class="grp">
+      <section class="comm" aria-labelledby="h-comm">
+        <h2 id="h-comm">Community and talks</h2>
+        <p>I founded HackLab Ancona in 2016 and CameLUG, the Camerino Linux User Group, in 2013. I’ve been a member and speaker at GLM, the Macerata Linux User Group, since 2012.</p>
+        <ul class="rows">
+          <li><span class="k">Dec 2016</span><span class="v">My thesis research, University of Macerata (European Cyber Security Month)</span></li>
+          <li><span class="k">Apr 2016</span><span class="v">Bitcoin internals, University of Macerata</span></li>
+          <li><span class="k">Oct 2014</span><span class="v">OTR messaging, ITIS “A. Merloni”</span></li>
+          <li><span class="k">May 2014</span><span class="v">Tor hidden services, University of Camerino</span></li>
+        </ul>
+      </section>
+
+      <section class="off" aria-labelledby="h-off">
+        <h2 id="h-off">Off duty</h2>
+        <p>Off duty you’ll find me 3D printing, repairing things at my workbench, jogging, or with my family.</p>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <h2>Contact</h2>
+  <p>Write to me at <a href="mailto:gianluca.gabrielli@protonmail.com">gianluca.gabrielli@protonmail.com</a>, or find me on <a href="https://linkedin.com/in/gianlucagabrielli">LinkedIn</a> and <a href="https://github.com/StayPirate">GitHub</a>.</p>
+</footer>
+
+</div>
+</body>
+</html>

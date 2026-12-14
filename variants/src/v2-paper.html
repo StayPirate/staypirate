@@ -1,0 +1,754 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'">
+<title>Gianluca Gabrielli – Security engineer at SUSE</title>
+<meta name="description" content="Personal site of Gianluca Gabrielli, security engineer at SUSE, based in San Benedetto del Tronto, Italy.">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23F5F0E6'/%3E%3Cpath d='M5 25.5h22' stroke='%231B1A17' stroke-width='1.5'/%3E%3Cpath d='M9 25.5v-4M16 25.5v-6M23 25.5v-4' stroke='%231B1A17' stroke-width='1.5'/%3E%3Ctext x='16' y='17' text-anchor='middle' font-family='Georgia,serif' font-size='18' fill='%23B3381C'%3EG%3C/text%3E%3C/svg%3E">
+<style>
+@font-face { font-family: "Newsreader"; font-style: normal; font-weight: 400; src: url({{font:newsreader-400}}) format("woff2"); font-display: swap }
+@font-face { font-family: "Newsreader"; font-style: italic; font-weight: 400; src: url({{font:newsreader-400-italic}}) format("woff2"); font-display: swap }
+@font-face { font-family: "Newsreader"; font-style: normal; font-weight: 500; src: url({{font:newsreader-500}}) format("woff2"); font-display: swap }
+@font-face { font-family: "IBM Plex Mono"; font-style: normal; font-weight: 400; src: url({{font:ibm-plex-mono-400}}) format("woff2"); font-display: swap }
+
+:root {
+  --paper: #F5F0E6;
+  --ink: #1B1A17;
+  --muted: #665F51;
+  --accent: #B3381C;
+  --rule: #D3C9B5;
+  --tick: #A59A84;
+  --serif: "Newsreader", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --label: max(11px, 0.72rem);
+  --gutter: 1.5rem;
+  color-scheme: light;
+}
+
+*, *::before, *::after { box-sizing: border-box }
+
+html {
+  background: var(--paper);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 1.0625rem/1.5 var(--serif);
+  font-synthesis: none;
+  font-kerning: normal;
+  text-rendering: optimizeLegibility;
+}
+
+::selection { background: var(--accent); color: var(--paper) }
+
+p, h1, h2, h3, ol, ul, figure, blockquote { margin: 0; padding: 0 }
+ol, ul { list-style: none }
+
+a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  text-decoration-color: color-mix(in srgb, var(--accent) 55%, transparent);
+}
+a:hover { text-decoration-color: currentColor }
+a:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 1px;
+  text-decoration-color: transparent;
+}
+
+.page {
+  max-width: calc(70rem + 2 * var(--gutter));
+  margin: 0 auto;
+  padding: 2.25rem var(--gutter) 2.5rem;
+}
+
+/* ---------- small mono labels ---------- */
+
+h2, .role, .when, .years, .span i {
+  font-family: var(--mono);
+  font-weight: 400;
+  font-size: var(--label);
+  line-height: 1.45;
+}
+h2 {
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  margin-bottom: 0.85rem;
+}
+
+/* ---------- name and role ---------- */
+
+h1 {
+  font-weight: 400;
+  font-size: clamp(2.4rem, 11.4vw, 4.25rem);
+  line-height: 1;
+  letter-spacing: -0.022em;
+  margin-left: -0.035em;
+}
+.role {
+  margin-top: 1rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  line-height: 1.7;
+}
+.role span { display: block }
+.role .sep { display: none }
+
+/* ---------- photo and intro ---------- */
+
+.about { margin-top: 1.5rem }
+
+.portrait {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  background: var(--rule);
+  overflow: hidden;
+}
+.portrait img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 28%;
+  filter: grayscale(0.38) sepia(0.16) contrast(1.02) brightness(1.02);
+}
+
+.intro { margin-top: 1.5rem }
+.intro p {
+  font-size: 1.125rem;
+  line-height: 1.5;
+  margin-bottom: 0.85rem;
+  text-wrap: pretty;
+}
+.intro .lead {
+  font-size: 1.5rem;
+  line-height: 1.22;
+  letter-spacing: -0.008em;
+  margin-bottom: 0.9rem;
+  text-wrap: balance;
+}
+.intro .cue { margin-bottom: 0.7rem }
+.intro blockquote {
+  margin: 0 0 0.9rem;
+  padding-left: 1.15rem;
+  border-left: 1px solid var(--accent);
+}
+.intro blockquote p {
+  font-style: italic;
+  font-size: 1.3rem;
+  line-height: 1.34;
+  margin: 0;
+  text-indent: -0.42em;
+  text-wrap: pretty;
+}
+.intro .nb { white-space: nowrap }
+.intro > p:last-child { margin-bottom: 0 }
+@supports (text-box: trim-start cap alphabetic) {
+  .intro .lead { text-box: trim-start cap alphabetic }
+  .intro > p:last-child { text-box: trim-end text alphabetic }
+}
+
+/* ---------- sections ---------- */
+
+.career, .block, footer {
+  border-top: 1px solid var(--rule);
+  padding-top: 0.8rem;
+}
+.career { margin-top: 2.5rem }
+
+/* ---------- the ruler ---------- */
+
+.ruler { margin-top: 0.4rem }
+
+.years {
+  position: relative;
+  height: 1.5em;
+  color: var(--muted);
+}
+.years span {
+  position: absolute;
+  left: calc(var(--m) / 140 * 100%);
+  top: 0;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.years span { display: none }
+.years span:nth-child(3n+1) { display: block }
+.years .end { transform: none }
+.years .now { left: auto; right: 0 }
+
+.axis {
+  border: solid var(--ink);
+  border-width: 0 1px 1px;
+}
+.ticks {
+  display: block;
+  width: 100%;
+  height: 12px;
+  overflow: visible;
+}
+.ticks path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+  shape-rendering: crispEdges;
+}
+.ticks .mo, .ticks .hy { display: none }
+
+.spans {
+  position: relative;
+  height: 17px;
+  margin-top: 7px;
+}
+.span {
+  position: absolute;
+  top: 4px;
+  left: calc(var(--a) / 140 * 100% + 2px);
+  width: calc(var(--n) / 140 * 100% - 4px);
+  height: 9px;
+  display: flex;
+  align-items: center;
+  border: solid;
+  border-width: 0 1px;
+  color: var(--ink);
+}
+.span.s1 { left: 0; width: calc(var(--n) / 140 * 100% - 2px) }
+.span.s4 { width: calc(var(--n) / 140 * 100% - 2px); border-right-width: 0; color: var(--accent) }
+.span::before, .span::after {
+  content: "";
+  flex: 1 1 0;
+  border-top: 1px solid;
+}
+.span.s4::before, .span.s4::after { border-top-width: 2px }
+.span i {
+  flex: none;
+  font-style: normal;
+  line-height: 17px;
+  padding: 0 0.3em;
+}
+.span .tip {
+  position: absolute;
+  right: 0.5px;
+  top: 1px;
+  width: 7px;
+  height: 7px;
+  border: solid;
+  border-width: 1px 1px 0 0;
+  transform: rotate(45deg);
+}
+
+/* ---------- the four periods ---------- */
+
+.periods {
+  margin-top: 1.1rem;
+  display: grid;
+  row-gap: 1.25rem;
+}
+.when { color: var(--muted); letter-spacing: 0.02em }
+.when .n {
+  display: inline-block;
+  min-width: 1.9em;
+  color: var(--ink);
+}
+.p4 .when .n { color: var(--accent) }
+.periods h3 {
+  font-weight: 500;
+  font-size: 1.0625rem;
+  line-height: 1.375rem;
+  margin-top: 0.3rem;
+}
+.periods .what {
+  font-style: italic;
+  font-size: 1rem;
+  line-height: 1.375rem;
+  color: var(--muted);
+  margin-top: 0.1rem;
+}
+.periods .said {
+  font-size: 1rem;
+  line-height: 1.45;
+  margin-top: 0.45rem;
+  text-wrap: pretty;
+}
+
+/* ---------- lower sections ---------- */
+
+.lower { margin-top: 2.25rem }
+.block + .block, .col + .col { margin-top: 1.9rem }
+.block p, .cv li { text-wrap: pretty }
+.now p { font-size: 1.0625rem; line-height: 1.5 }
+.off p { text-wrap: balance }
+
+.cv li {
+  display: grid;
+  grid-template-columns: 4.6rem minmax(0, 1fr);
+  align-items: baseline;
+  font-size: 1.0625rem;
+  line-height: 1.45;
+}
+.cv li + li { margin-top: 0.4rem }
+.cv .when { white-space: nowrap }
+.cv .note { grid-column: 1 / -1 }
+.talks .note { margin-bottom: 0.3rem }
+
+/* ---------- contact ---------- */
+
+footer { margin-top: 2.25rem }
+footer p { font-size: 1.125rem; line-height: 1.6; text-wrap: balance }
+footer a { overflow-wrap: anywhere; padding: 0.22em 0 }
+
+/* ---------- phones: the short third period carries its numeral below the bracket ---------- */
+
+@media screen and (max-width: 559.98px) {
+  .spans { margin-bottom: 11px }
+  .span.s3::after { content: none }
+  .span.s3 i {
+    position: absolute;
+    left: 50%;
+    top: 100%;
+    padding: 0;
+    line-height: 15px;
+    transform: translateX(-50%);
+  }
+}
+
+/* ---------- wide phones: the stacked portrait stops growing ---------- */
+
+@media screen and (min-width: 464px) and (max-width: 559.98px) {
+  .portrait { aspect-ratio: auto; height: 26rem; max-height: none }
+}
+
+/* ---------- from large phones up: the portrait is set into the letter ---------- */
+
+@media screen and (min-width: 560px) and (max-width: 999.98px) {
+  .role span { display: inline }
+  .role .sep { display: inline; color: var(--accent); padding: 0 0.35em }
+  .about { margin-top: 1.75rem; display: flow-root }
+  .portrait {
+    float: left;
+    width: clamp(12rem, 35vw, 15.5rem);
+    aspect-ratio: 4 / 5;
+    margin: 0.4rem 1.5rem 0.8rem 0;
+  }
+  .intro { margin-top: 0 }
+  .intro blockquote { clear: left }
+  .span i { padding: 0 0.5em }
+  .years span:nth-child(even) { display: none }
+  .years span:nth-child(odd) { display: block }
+  .ticks .hy { display: inline }
+  footer a { padding: 0 }
+}
+
+@media screen and (min-width: 700px) and (max-width: 999.98px) {
+  :root { --gutter: 2.5rem }
+  .page { padding-top: 3rem; padding-bottom: 3rem }
+  h1 { font-size: 4.75rem }
+  .about { margin-top: 1.9rem }
+  .portrait { margin: 0.4rem 2.25rem 1rem 0 }
+  .intro .lead { font-size: 1.7rem }
+  .ticks .mo { display: inline; stroke: var(--tick) }
+  .periods { grid-template-columns: 1fr 1fr; column-gap: 2.5rem; row-gap: 1.5rem }
+}
+
+/* from 680px the portrait stands beside the lead and the first two paragraphs
+   and ends with them; the grandfather passage runs full width beneath */
+
+@supports (grid-template-rows: subgrid) {
+  @media screen and (min-width: 680px) and (max-width: 999.98px) {
+    .about {
+      display: grid;
+      grid-template-columns: clamp(12rem, 35vw, 15.5rem) minmax(0, 1fr);
+      grid-template-rows: repeat(6, auto);
+      column-gap: 1.5rem;
+    }
+    .portrait {
+      float: none;
+      grid-area: 1 / 1 / 4 / 2;
+      width: auto;
+      aspect-ratio: auto;
+      margin: 0;
+    }
+    .intro {
+      grid-area: 1 / 1 / -1 / -1;
+      display: grid;
+      grid-template-columns: subgrid;
+      grid-template-rows: subgrid;
+    }
+    .intro > * { grid-column: 2 }
+    .intro > :nth-child(3) { margin-bottom: 0 }
+    .intro > :nth-child(n+4) { grid-column: 1 / -1 }
+    .intro .cue { margin-top: 1.1rem }
+    .intro blockquote { clear: none }
+  }
+  @media screen and (min-width: 700px) and (max-width: 999.98px) {
+    .about { column-gap: 2.25rem }
+    .portrait { margin: 0 }
+  }
+  /* just below the desktop layout the text is short: the quote stays beside the portrait too */
+  @media screen and (min-width: 900px) and (max-width: 999.98px) {
+    .portrait { grid-row-end: 6 }
+    .intro > :nth-child(3) { margin-bottom: 0.85rem }
+    .intro > :nth-child(-n+5) { grid-column: 2 }
+    .intro .cue { margin-top: 0 }
+    .intro blockquote { margin-bottom: 0 }
+    .intro > :nth-child(6) { margin-top: 1.1rem }
+  }
+  @supports (text-box: trim-start cap alphabetic) {
+    @media screen and (min-width: 680px) and (max-width: 899.98px) {
+      .intro > :nth-child(3) { text-box: trim-end text alphabetic }
+      .intro .cue { margin-top: 1.4rem }
+    }
+  }
+  @supports not (text-box: trim-start cap alphabetic) {
+    @media screen and (min-width: 680px) and (max-width: 999.98px) {
+      .portrait { margin-top: 0.45rem }
+    }
+  }
+}
+
+/* ---------- desktop and print: two columns on one axis ---------- */
+
+@media print, screen and (min-width: 1000px) {
+  :root { --gutter: 3rem }
+  .page { padding-top: 2rem; padding-bottom: 2rem }
+  h2 { margin-bottom: 0.7rem }
+
+  h1 { font-size: 5.75rem; line-height: 0.96 }
+  .role { margin-top: 1.05rem; font-size: max(11px, 0.8rem); line-height: 1.45 }
+  .role span { display: inline }
+  .role .sep { display: inline; color: var(--accent); padding: 0 0.45em }
+
+  .about {
+    margin-top: 1.6rem;
+    display: grid;
+    grid-template-columns: 22.5rem minmax(0, 1fr);
+    column-gap: 3.75rem;
+  }
+  .portrait { aspect-ratio: auto; min-height: 18rem }
+  .intro { margin-top: 0; max-width: 43.5rem }
+  .intro p { margin-bottom: 0.8rem }
+  .intro .lead { font-size: 2rem; line-height: 1.18; margin-bottom: 1rem }
+  .intro .cue { margin-bottom: 0.7rem }
+  .intro blockquote { margin-bottom: 0.9rem; padding-left: 1.4rem }
+  .intro blockquote p { font-size: 1.4375rem; line-height: 1.3 }
+
+  .career { margin-top: 2rem }
+  .span i { padding: 0 0.5em }
+  .years span:nth-child(n) { display: block }
+  .ticks .mo, .ticks .hy { display: inline }
+  .ticks .mo { stroke: var(--tick) }
+
+  .lower {
+    margin-top: 1.9rem;
+    display: grid;
+    grid-template-columns: 22.5rem minmax(0, 1fr);
+    column-gap: 3.75rem;
+  }
+  .col + .col { margin-top: 0 }
+  .block + .block { margin-top: 1.5rem }
+  .now p { font-size: 1.125rem }
+  .cv li { grid-template-columns: 5.25rem minmax(0, 1fr); font-size: 1rem; line-height: 1.45 }
+  .cv li + li { margin-top: 0.25rem }
+  .talks .note { margin-bottom: 0.35rem }
+
+  footer {
+    margin-top: 1.8rem;
+    display: grid;
+    grid-template-columns: 22.5rem minmax(0, 1fr);
+    column-gap: 3.75rem;
+    align-items: baseline;
+  }
+  footer h2 { margin-bottom: 0 }
+  footer p { font-size: 1.125rem; line-height: 1.5 }
+  footer a { padding: 0 }
+}
+
+/* four columns under the ruler; every leader leaves its bracket at the start tick */
+
+@media print, screen and (min-width: 1000px) {
+  .periods {
+    --drop: 1.5rem;
+    --foot: 0.75rem;
+    position: relative;
+    margin-top: var(--drop);
+    grid-template-columns: 17.6% 20.143% 18.157% 37.5%;
+    column-gap: 2.2%;
+    row-gap: 0;
+  }
+  .periods li { padding-top: 0.35rem }
+  .p4 .what span { display: block }
+  @supports (grid-template-rows: subgrid) {
+    .periods { grid-template-rows: auto auto auto }
+    .periods li {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: subgrid;
+      grid-row: span 3;
+      align-items: start;
+    }
+  }
+  .p1 { --a: 0 }
+  .p2 { --a: 21; --c: 19.8 }
+  .p3 { --a: 59; padding-left: 2px }
+  .p4 { --a: 68; --c: 62.5 }
+  .periods li::before, .periods li::after {
+    content: "";
+    position: absolute;
+    border: 0 solid var(--ink);
+  }
+  .periods .p4::before, .periods .p4::after { border-color: var(--accent) }
+  .periods li::before {
+    left: calc(var(--a) / 140 * 100% + 2px);
+    top: calc(-1 * var(--drop) - 13px);
+    height: calc(var(--drop) + 13px);
+    border-left-width: 1px;
+  }
+  .periods .p1::before { left: 0 }
+  .periods .p2::before, .periods .p4::before {
+    width: calc(var(--c) * 1% - var(--a) / 140 * 100% - 1px);
+    height: calc(var(--drop) + 13px - var(--foot));
+    border-bottom-width: 1px;
+  }
+  .periods .p2::after, .periods .p4::after {
+    left: calc(var(--c) * 1%);
+    top: calc(-1 * var(--foot) - 1px);
+    height: calc(var(--foot) + 1px);
+    border-left-width: 1px;
+  }
+  .periods .p1::after, .periods .p3::after { content: none }
+}
+
+@supports not (text-box: trim-start cap alphabetic) {
+  @media print, screen and (min-width: 1000px) {
+    .portrait { margin-top: 0.45rem }
+  }
+}
+@media screen and (min-width: 1000px) {
+  html { font-size: clamp(93.75%, 1.112vw, 100%) }
+}
+@media screen and (min-width: 1600px) {
+  html { font-size: clamp(100%, 1vw, 112.5%) }
+}
+
+/* ---------- motion ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  a { transition: text-decoration-color 0.15s ease }
+  .span {
+    transform-origin: 0 50%;
+    animation: draw 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: calc(var(--i) * 110ms + 200ms);
+  }
+  @keyframes draw {
+    from { transform: scaleX(0); opacity: 0 }
+  }
+  .periods li::before, .periods li::after {
+    transform-origin: 50% 0;
+    animation: drop 0.4s ease-out both;
+  }
+  .periods .p1::before { animation-delay: 0.55s }
+  .periods .p2::before { animation-delay: 0.66s }
+  .periods .p3::before { animation-delay: 0.77s }
+  .periods .p4::before { animation-delay: 0.88s }
+  .periods .p2::after { animation-delay: 0.9s }
+  .periods .p4::after { animation-delay: 1.12s }
+  @keyframes drop {
+    from { transform: scaleY(0); opacity: 0 }
+  }
+}
+
+/* ---------- print ---------- */
+
+@media print {
+  @page { size: A4; margin: 12mm 14mm }
+  :root { --label: 7.6px; --gutter: 0px; --paper: #fff; --rule: #bbb }
+  html { font-size: 9.4px; background: #fff }
+  body { background: #fff }
+  .page { padding: 0; max-width: 70rem }
+  .portrait img { filter: grayscale(0.2) }
+  .span, .periods li::before, .periods li::after { animation: none }
+  .periods li, .block, .cv li, footer { break-inside: avoid }
+  a { text-decoration: none }
+  /* the addresses behind the links, set once as a small table instead of breaking up the text */
+  footer::after {
+    content: "LinkedIn: linkedin.com/in/gianlucagabrielli\A GitHub: github.com/StayPirate\A Sentinel backend: github.com/vulnwatch/sentinel\A Sentinel web UI: github.com/vulnwatch/sentinel-aura\A Thesis: gianlu.ca/static/MITM_Attack_with_Patching_Binaries_on_the_Fly_by_Adding_Shellcodes.pdf";
+    grid-column: 2;
+    margin-top: 0.5rem;
+    white-space: pre-line;
+    font-family: var(--mono);
+    font-size: var(--label);
+    line-height: 1.55;
+    color: var(--muted);
+    overflow-wrap: anywhere;
+  }
+}
+</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Person",
+  "name": "Gianluca Gabrielli",
+  "url": "https://gianlu.ca/",
+  "jobTitle": "Security engineer",
+  "worksFor": { "@type": "Organization", "name": "SUSE" },
+  "address": { "@type": "PostalAddress", "addressLocality": "San Benedetto del Tronto", "addressCountry": "IT" },
+  "email": "mailto:gianluca.gabrielli@protonmail.com",
+  "alumniOf": { "@type": "CollegeOrUniversity", "name": "University of Camerino" },
+  "sameAs": ["https://linkedin.com/in/gianlucagabrielli", "https://github.com/StayPirate"]
+}
+</script>
+</head>
+<body>
+<div class="page">
+
+<header>
+  <h1>Gianluca Gabrielli</h1>
+  <p class="role"><span>Security engineer at SUSE</span><span class="sep" aria-hidden="true"> · </span><span>San Benedetto del Tronto, Italy</span></p>
+</header>
+
+<main>
+
+  <section class="about" aria-label="Introduction">
+    <figure class="portrait" data-photo>
+      <img src="{{photo}}" alt="Portrait of Gianluca Gabrielli" width="400" height="500">
+    </figure>
+    <div class="intro" data-intro>
+      <p class="lead">Computer fanatic. <span class="nb">The trait</span> I love most about myself is curiosity.</p>
+      <p>Thanks to this, from the age of eight I’ve experimented, first, and then studied everything I could about computer science. Its incredible complexity never stops giving us ever-growing opportunity to understand how computers work.</p>
+      <p>It’s obvious that I quickly became addicted to GNU/Linux and open source software: I felt, and still do feel, the need to know exactly what happens inside my <span class="nb">–and maybe your–</span> computer. A never-stop-learning attitude let me improve myself every day.</p>
+      <p class="cue">My grandfather used to say:</p>
+      <blockquote>
+        <p>“If at the end of the day you realize that you’ve learned something new, even a simple thing that a day earlier you didn’t know, then you didn’t waste your day”.</p>
+      </blockquote>
+      <p>Since he’s gone, I’ve been trying to put that into practice and never let a day pass by without having expanded my knowledge. Hopefully, one day I’ll turn into a man as great as he was.</p>
+    </div>
+  </section>
+
+  <section class="career" aria-labelledby="h-career">
+    <h2 id="h-career">Career</h2>
+    <div class="track" data-track>
+      <div class="ruler" role="img" aria-label="Timeline from May 2015 to today, with a tick at each January and the four periods listed below marked in proportion to their length">
+        <div class="years">
+          <span class="end" style="--m:0">2015</span>
+          <span style="--m:8">2016</span>
+          <span style="--m:20">2017</span>
+          <span style="--m:32">2018</span>
+          <span style="--m:44">2019</span>
+          <span style="--m:56">2020</span>
+          <span style="--m:68">2021</span>
+          <span style="--m:80">2022</span>
+          <span style="--m:92">2023</span>
+          <span style="--m:104">2024</span>
+          <span style="--m:116">2025</span>
+          <span style="--m:128">2026</span>
+          <span class="end now" style="--m:140">now</span>
+        </div>
+        <div class="axis">
+          <svg class="ticks" viewBox="0 0 140 12" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+            <path class="mo" d="M1 8V12M3 8V12M4 8V12M5 8V12M6 8V12M7 8V12M9 8V12M10 8V12M11 8V12M12 8V12M13 8V12M15 8V12M16 8V12M17 8V12M18 8V12M19 8V12M21 8V12M22 8V12M23 8V12M24 8V12M25 8V12M27 8V12M28 8V12M29 8V12M30 8V12M31 8V12M33 8V12M34 8V12M35 8V12M36 8V12M37 8V12M39 8V12M40 8V12M41 8V12M42 8V12M43 8V12M45 8V12M46 8V12M47 8V12M48 8V12M49 8V12M51 8V12M52 8V12M53 8V12M54 8V12M55 8V12M57 8V12M58 8V12M59 8V12M60 8V12M61 8V12M63 8V12M64 8V12M65 8V12M66 8V12M67 8V12M69 8V12M70 8V12M71 8V12M72 8V12M73 8V12M75 8V12M76 8V12M77 8V12M78 8V12M79 8V12M81 8V12M82 8V12M83 8V12M84 8V12M85 8V12M87 8V12M88 8V12M89 8V12M90 8V12M91 8V12M93 8V12M94 8V12M95 8V12M96 8V12M97 8V12M99 8V12M100 8V12M101 8V12M102 8V12M103 8V12M105 8V12M106 8V12M107 8V12M108 8V12M109 8V12M111 8V12M112 8V12M113 8V12M114 8V12M115 8V12M117 8V12M118 8V12M119 8V12M120 8V12M121 8V12M123 8V12M124 8V12M125 8V12M126 8V12M127 8V12M129 8V12M130 8V12M131 8V12M132 8V12M133 8V12M135 8V12M136 8V12M137 8V12M138 8V12M139 8V12"/>
+            <path class="hy" d="M2 5V12M14 5V12M26 5V12M38 5V12M50 5V12M62 5V12M74 5V12M86 5V12M98 5V12M110 5V12M122 5V12M134 5V12"/>
+            <path class="yr" d="M8 0V12M20 0V12M32 0V12M44 0V12M56 0V12M68 0V12M80 0V12M92 0V12M104 0V12M116 0V12M128 0V12"/>
+          </svg>
+        </div>
+        <div class="spans">
+          <span class="span s1" style="--a:0;--n:21;--i:0"><i>1</i></span>
+          <span class="span s2" style="--a:21;--n:38;--i:1"><i>2</i></span>
+          <span class="span s3" style="--a:59;--n:9;--i:2"><i>3</i></span>
+          <span class="span s4" style="--a:68;--n:72;--i:3"><i>4</i><b class="tip"></b></span>
+        </div>
+      </div>
+      <ol class="periods">
+        <li class="p1">
+          <p class="when"><span class="n">1</span>May 2015 – Jan 2017</p>
+          <div class="who">
+            <h3>National Research Council, Ancona</h3>
+            <p class="what">Software Engineer</p>
+          </div>
+          <p class="said">I built Django applications for sensor data collected on ENI’s offshore platforms, and administered the site’s servers.</p>
+        </li>
+        <li class="p2">
+          <p class="when"><span class="n">2</span>Feb 2017 – Mar 2020</p>
+          <div class="who">
+            <h3>Accenture, Prague</h3>
+            <p class="what">Forensic Investigator, Global Cyber Incident Response Team</p>
+          </div>
+          <p class="said">I handled incidents inside Accenture’s own environment end to end, and worked on forensics, threat hunting and red team operations.</p>
+        </li>
+        <li class="p3">
+          <p class="when"><span class="n">3</span>Apr 2020 – Dec 2020</p>
+          <div class="who">
+            <h3>SUSE, Prague</h3>
+            <p class="what">Cybersecurity Design &amp; Engineering</p>
+          </div>
+          <p class="said">I worked on the security of SUSE’s infrastructure and of its build and release systems.</p>
+        </li>
+        <li class="p4">
+          <p class="when"><span class="n">4</span>Jan 2021 – now</p>
+          <div class="who">
+            <h3>SUSE, Italy</h3>
+            <p class="what">Software Security Engineer, <span>Linux Security Team</span></p>
+          </div>
+          <p class="said">I triage, analyze and patch vulnerabilities before they ship, harden packaging and defaults, audit build pipelines, and act as product owner for a team of 8 developers building internal automation platforms.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <div class="lower">
+    <div class="col">
+      <section class="block now" aria-labelledby="h-now">
+        <h2 id="h-now">Now</h2>
+        <p>I’m building Sentinel, the SUSE Security Team’s open-source platform for security-update management (<a href="https://github.com/vulnwatch/sentinel">backend</a>, <a href="https://github.com/vulnwatch/sentinel-aura">web&nbsp;UI</a>). I conceived it and I’m building it alone with LLM coding agents, working spec-first inside an agent harness I designed. It’s still in development, and in the coming months it will replace the team’s current platforms.</p>
+      </section>
+      <section class="block now off" aria-labelledby="h-off">
+        <h2 id="h-off">Off duty</h2>
+        <p>Off duty you’ll find me 3D printing, repairing things at my workbench, jogging, or with my family.</p>
+      </section>
+    </div>
+    <div class="col">
+      <section class="block" aria-labelledby="h-cred">
+        <h2 id="h-cred">Credentials</h2>
+        <ul class="cv">
+          <li><span class="when">2019</span><span>GIAC Certified Incident Handler (GCIH)</span></li>
+          <li><span class="when">2018</span><span>GIAC Penetration Tester (GPEN)</span></li>
+          <li><span class="when">2015</span><span>BSc in Computer Science, University of Camerino. Thesis: <a href="https://gianlu.ca/static/MITM_Attack_with_Patching_Binaries_on_the_Fly_by_Adding_Shellcodes.pdf">MITM Attack with Patching Binaries on the Fly by Adding Shellcodes</a></span></li>
+          <li><span class="when">2015</span><span>CLUSIT “Innovating Information Security” thesis award</span></li>
+          <li><span class="when">2014</span><span>Second place with my team at the IISFA Cybercop competition</span></li>
+        </ul>
+      </section>
+      <section class="block" aria-labelledby="h-comm">
+        <h2 id="h-comm">Community and talks</h2>
+        <ul class="cv talks">
+          <li><span class="note">I founded HackLab Ancona in 2016 and CameLUG, the Camerino Linux User Group, in 2013. I’ve been a member and speaker at GLM, the Macerata Linux User Group, since 2012.</span></li>
+          <li><span class="when">Dec 2016</span><span>My thesis research, University of Macerata (European Cyber Security Month)</span></li>
+          <li><span class="when">Apr 2016</span><span>Bitcoin internals, University of Macerata</span></li>
+          <li><span class="when">Oct 2014</span><span>OTR messaging, ITIS “A. Merloni”</span></li>
+          <li><span class="when">May 2014</span><span>Tor hidden services, University of Camerino</span></li>
+        </ul>
+      </section>
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  <h2>Contact</h2>
+  <p>Write to me at <a href="mailto:gianluca.gabrielli@protonmail.com">gianluca.gabrielli@protonmail.com</a>, or find me on <a href="https://linkedin.com/in/gianlucagabrielli">LinkedIn</a> and <a href="https://github.com/StayPirate">GitHub</a>.</p>
+</footer>
+
+</div>
+</body>
+</html>

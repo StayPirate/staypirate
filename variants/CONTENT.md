@@ -42,9 +42,9 @@ of the track width.
 | # | Months | Share | Period | Organisation | Role | One sentence |
 | --- | --- | --- | --- | --- | --- | --- |
 | 1 | 21 | 15.0% | May 2015 – Jan 2017 | National Research Council, Ancona | Software Engineer | I built Django applications for sensor data collected on ENI's offshore platforms, and administered the site's servers. |
-| 2 | 38 | 27.1% | Feb 2017 – Mar 2020 | Accenture, Prague | Forensic Investigator, Global Cyber Incident Response Team | I handled incidents inside Accenture's own environment end to end: forensics, threat hunting and red team operations. |
+| 2 | 38 | 27.1% | Feb 2017 – Mar 2020 | Accenture, Prague | Forensic Investigator, Global Cyber Incident Response Team | I handled incidents inside Accenture's own environment end to end, and worked on forensics, threat hunting and red team operations. |
 | 3 | 9 | 6.4% | Apr 2020 – Dec 2020 | SUSE, Prague | Cybersecurity Design & Engineering | I worked on the security of SUSE's infrastructure and of its build and release systems. |
-| 4 | 72 | 51.4% | Jan 2021 – now | SUSE, Italy | Software Security Engineer, Linux Security Team | I triage, analyse and patch vulnerabilities before they ship, harden packaging and defaults, audit build pipelines, and act as product owner for a team of 8 developers building internal automation platforms. |
+| 4 | 72 | 51.4% | Jan 2021 – now | SUSE, Italy | Software Security Engineer, Linux Security Team | I triage, analyze and patch vulnerabilities before they ship, harden packaging and defaults, audit build pipelines, and act as product owner for a team of 8 developers building internal automation platforms. |
 
 Short period labels, where space is tight: `2015 – 2017`, `2017 – 2020`, `2020`, `2021 – now`.
 
@@ -56,7 +56,7 @@ Short period labels, where space is tight: `2015 – 2017`, `2017 – 2020`, `20
 
 Prose form:
 
-> I earned the GIAC Penetration Tester (GPEN) in 2018 and the GIAC Certified Incident Handler (GCIH) in 2019. I graduated in Computer Science (BSc) at the University of Camerino in 2015, with the thesis [MITM Attack with Patching Binaries on the Fly by Adding Shellcodes](https://gianlu.ca/static/MITM_Attack_with_Patching_Binaries_on_the_Fly_by_Adding_Shellcodes.pdf). That year I also received the CLUSIT "Innovating Information Security" thesis award, and in 2014 my team and I took second place at the IISFA Cybercop competition.
+> I earned the GIAC Penetration Tester (GPEN) certification in 2018 and the GIAC Certified Incident Handler (GCIH) certification in 2019. I graduated in Computer Science (BSc) from the University of Camerino in 2015, with the thesis [MITM Attack with Patching Binaries on the Fly by Adding Shellcodes](https://gianlu.ca/static/MITM_Attack_with_Patching_Binaries_on_the_Fly_by_Adding_Shellcodes.pdf). That year I also received the CLUSIT "Innovating Information Security" thesis award, and in 2014 my team and I took second place at the IISFA Cybercop competition.
 
 List form, same facts:
 

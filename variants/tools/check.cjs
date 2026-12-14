@@ -10,6 +10,7 @@
 const path = require('path');
 const fs = require('fs');
 const http = require('http');
+const crypto = require('crypto');
 const { chromium } = require('playwright');
 
 const INTRO = [
@@ -53,9 +54,33 @@ const norm = (s) => s.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replac
   add('photo<=60KB', photoMax <= 60 * 1024, `${(photoMax / 1024).toFixed(1)} KB embedded`);
   const csp = (html.match(/<meta[^>]+http-equiv=["']Content-Security-Policy["'][^>]*>/i) || [''])[0];
   add('csp-present', /default-src 'none'/.test(csp), csp.replace(/\s+/g, ' ').slice(0, 220));
+  // the policy of the brief and nothing wider: only these directives, each once, with these sources or 'none'; script-src has its own checks
+  // below. The first three must be there; the two that do not fall back on default-src are base-uri and form-action.
+  const CSP_ALLOWED = { 'default-src': [], 'base-uri': [], 'form-action': [], 'script-src': null, 'style-src': ["'unsafe-inline'"], 'img-src': ['data:'], 'font-src': ['data:'] };
+  const directives = ((csp.match(/content="([^"]*)"/) || [])[1] || '').split(';').map((d) => d.trim().split(/\s+/)).filter((d) => d[0]);
+  const cspWide = directives.filter(([n, ...src], i) => !(n in CSP_ALLOWED) || directives.findIndex((d) => d[0] === n) !== i
+    || (CSP_ALLOWED[n] && (!src.length || src.some((t) => t !== "'none'" && !CSP_ALLOWED[n].includes(t))))).map((d) => d.join(' '));
+  const cspMissing = Object.keys(CSP_ALLOWED).slice(0, 3).filter((n) => !directives.some((d) => d[0] === n));
+  add('csp-as-in-brief', cspWide.length === 0 && cspMissing.length === 0,
+    [cspWide.length ? `wider than the brief: ${cspWide.join('; ')}` : '', cspMissing.length ? `missing: ${cspMissing.join(' ')}` : ''].filter(Boolean).join('; ') || directives.map((d) => d[0]).join(' '));
   const execScripts = (html.match(/<script\b[^>]*>/gi) || []).filter((s) => !/type=["']application\/ld\+json["']/i.test(s));
-  add('no-executable-script', execScripts.length === 0 || /script-src[^;]*'sha256-/.test(csp), `${execScripts.length} executable script tag(s)`);
+  add('scripts-none-or-hashed', execScripts.length === 0 || /script-src[^;]*'sha256-/.test(csp),
+    execScripts.length ? `${execScripts.length} script(s), script-src ${/script-src[^;]*'sha256-/.test(csp) ? 'lists a hash' : 'lists no hash'}` : 'no script on the page');
   if (execScripts.length === 0) add('csp-blocks-scripts', !/script-src/.test(csp) || /script-src 'none'/.test(csp), 'no script-src, or script-src none');
+  else {
+    // a page with a script: script-src is a list of sha256 hashes and nothing else, one for each inline script on the page
+    const listed = ((csp.match(/script-src\s([^;"]*)/) || [])[1] || '').trim().split(/\s+/).filter(Boolean);
+    const needed = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)].filter((m) => !/type=["']application\/ld\+json["']/i.test(m[1]))
+      .map((m) => `'sha256-${crypto.createHash('sha256').update(m[2], 'utf8').digest('base64')}'`);
+    const wide = listed.filter((t) => !/^'sha256-[A-Za-z0-9+/]{43}='$/.test(t));
+    const missing = needed.filter((h) => !listed.includes(h));
+    const stale = listed.filter((t) => !wide.includes(t) && !needed.includes(t));
+    const split = csp.match(/script-src-(?:elem|attr)\b/g) || [];   // these would take over from script-src for script elements and handlers
+    add('csp-script-src-hashes-only', listed.length > 0 && !wide.length && !missing.length && !stale.length && !split.length,
+      [`${needed.length} inline script(s), ${listed.length} source(s) in script-src`, wide.length ? `not a sha256 hash: ${wide.join(' ')}` : '',
+        missing.length ? `hash not listed: ${missing.join(' ')}` : '', stale.length ? `hash of no script on the page: ${stale.join(' ')}` : '',
+        split.length ? `must not be used beside script-src: ${split.join(' ')}` : ''].filter(Boolean).join('; '));
+  }
   let ld = null;
   try { ld = JSON.parse((html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/) || [])[1]); } catch (e) { /* reported below */ }
   add('json-ld-person', ld && ld['@type'] === 'Person' && ld.name === 'Gianluca Gabrielli', ld ? ld['@type'] : 'missing or invalid');
@@ -79,6 +104,21 @@ const norm = (s) => s.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replac
   await new Promise((r) => server.once('listening', r));
   const base = `http://127.0.0.1:${server.address().port}/${name}.html`;
   const browser = await chromium.launch();
+  // What a reader gets from a page: --total of the track, the row of year labels (the siblings of the first element in the track that
+  // holds just a year, when they are all plain labels), and the visible text without that row, since the years that show depend on the date.
+  const read = (page) => page.evaluate(() => {
+    const t = document.querySelector('[data-track]');
+    const first = t && [...t.querySelectorAll('*')].find((e) => !e.children.length && /^\d{4}$/.test(e.textContent.trim()));
+    const row = first && [...first.parentNode.children].every((e) => !e.children.length) ? first.parentNode : null;
+    const labels = row ? [...row.children].map((e) => e.textContent.trim()) : [];
+    const was = row && row.style.display;
+    if (row) row.style.display = 'none';
+    const text = document.body.innerText;
+    if (row) row.style.display = was;
+    return { total: t ? Number(getComputedStyle(t).getPropertyValue('--total')) : NaN, labels, text };
+  });
+  const firstDiff = (a, b) => { let i = 0; while (i < a.length && a[i] === b[i]) i++; return `from character ${i}: "${a.slice(i, i + 50)}" against "${b.slice(i, i + 50)}"`; };
+  let shown = '';   // the visible text with scripts on
 
   // one request, no CSP violation, no console error
   {
@@ -103,7 +143,7 @@ const norm = (s) => s.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replac
     const text = norm(await page.evaluate(() => document.body.innerText));
     const intro = norm(await page.evaluate(() => { const e = document.querySelector('[data-intro]'); return e ? e.textContent : ''; }));
     add('intro-verbatim', intro === norm(INTRO), intro === norm(INTRO) ? '' : `got: ${intro.slice(0, 160)}…`);
-    const bad = FORBIDDEN.filter((re) => re.test(text) || re.test(html.replace(/base64,[A-Za-z0-9+/=]+/g, ''))).map(String);
+    const bad = FORBIDDEN.filter((re) => re.test(text) || re.test(html.replace(/base64,[A-Za-z0-9+/=]+|'sha256-[A-Za-z0-9+/=]+'/g, ''))).map(String);
     add('no-obsolete-content', bad.length === 0, bad.join(' '));
     const links = await page.evaluate(() => [...document.querySelectorAll('a[href]')].map((a) => a.getAttribute('href')));
     const badLinks = links.filter((h) => !ALLOWED_LINKS.has(h) && !h.startsWith('#'));
@@ -150,6 +190,7 @@ const norm = (s) => s.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replac
     add('compact<=2-screens@1440x900', pageH <= 1800, `${pageH}px = ${(pageH / 900).toFixed(2)} screens`);
     add('landmarks', await page.evaluate(() => !!document.querySelector('main') && !!document.querySelector('header, [role=banner]') && document.querySelectorAll('h1').length === 1 && document.querySelectorAll('h2').length >= 2), '');
     add('track-present', await page.evaluate(() => !!document.querySelector('[data-track]')), '');
+    shown = norm((await read(page)).text);
     await ctx.close();
   }
 
@@ -171,14 +212,52 @@ const norm = (s) => s.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replac
     await ctx.close();
   }
 
-  // scripts disabled: same text
+  // scripts disabled: the intro is there, and the page shows the same text as with scripts
   {
     const ctx = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 1440, height: 900 } });
     const page = await ctx.newPage(); await page.goto(base);
     const count = await page.locator('[data-intro]').count();
     const t = count ? norm(await page.locator('[data-intro]').first().textContent()) : '';
-    add('readable-without-js', t === norm(INTRO), '');
+    const plain = norm((await read(page)).text);
+    add('readable-without-js', t === norm(INTRO) && plain === shown, t !== norm(INTRO) ? 'the intro is not the approved text' : plain === shown ? '' : `text with scripts and without differs ${firstDiff(shown, plain)}`);
     await ctx.close();
+  }
+
+  // a page with a script: the career track follows the visitor's clock, only ever forward, and is the committed one without scripts.
+  // --total on [data-track] counts the months from May 2015 to the month the track ends in, both included.
+  if (execScripts.length) {
+    const committed = Number((html.match(/data-track[^>]*style="[^"]*--total:\s*(\d+)/) || [])[1]);
+    const mid = (months) => new Date(2015, 3 + committed + months, 15, 12);   // the middle of the month that many months after the committed end
+    const track = async (when, js) => {
+      const ctx = await browser.newContext({ javaScriptEnabled: js !== false, viewport: { width: 1440, height: 900 } });
+      const page = await ctx.newPage();
+      if (when) await page.clock.install({ time: when });
+      await page.goto(base);
+      const got = await read(page);
+      await ctx.close();
+      return got;
+    };
+    if (!committed) add('track-follows-clock', false, 'no committed --total in the style attribute of [data-track]');
+    else {
+      const still = await track(null, false);
+      const lastYear = 2015 + Math.floor((committed + 3) / 12);   // the year the committed track ends in
+      const years = Array.from({ length: lastYear - 2014 }, (_, i) => String(2015 + i));
+      const yearsOk = still.labels.length === years.length + 1 && still.labels.slice(0, -1).join(' ') === years.join(' ') && !/^\d{4}$/.test(still.labels[years.length]);
+      add('track-static-without-js', still.total === committed && yearsOk,
+        `--total ${still.total}, committed ${committed}; labels "${still.labels.join(' ')}", expected 2015 to ${lastYear} and one closing label`);
+      const later = await track(mid(18));
+      const want = still.labels.slice();   // the committed labels, with the new years put before the closing label ("now")
+      const closing = /^\d{4}$/.test(want[want.length - 1] || '') ? [] : want.splice(-1);
+      for (let y = mid(0).getFullYear() + 1; y <= mid(18).getFullYear(); y++) if (!want.includes(String(y))) want.push(String(y));
+      want.push(...closing);
+      add('track-follows-clock', later.total === committed + 18 && later.labels.join(' ') === want.join(' '),
+        `clock ${mid(18).toISOString().slice(0, 7)}: --total ${later.total}, expected ${committed + 18}; labels end with "${later.labels.slice(-4).join(' ')}", expected "${want.slice(-4).join(' ')}"`);
+      add('track-script-changes-no-text', norm(later.text) === norm(still.text), norm(later.text) === norm(still.text) ? '' : `text at that clock and without scripts differs ${firstDiff(norm(later.text), norm(still.text))}`);
+      const earlier = await track(mid(-24));
+      add('track-ignores-earlier-clock', earlier.total === committed && earlier.labels.join(' ') === still.labels.join(' '), `clock ${mid(-24).toISOString().slice(0, 7)}: --total ${earlier.total}`);
+      const absurd = await track(mid(12 * 150));
+      add('track-ignores-absurd-clock', absurd.total === committed && absurd.labels.join(' ') === still.labels.join(' '), `clock ${mid(12 * 150).toISOString().slice(0, 7)}: --total ${absurd.total}`);
+    }
   }
 
   // axe-core, WCAG 2.2 A and AA, light and dark

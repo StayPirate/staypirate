@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vGkb3WWHUdIrE9+FDtuVjAzfj5fE9KlTu8yK7w/+5F4='; style-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'">
 <title>Gianluca Gabrielli – Security engineer at SUSE</title>
 <meta name="description" content="Personal site of Gianluca Gabrielli, security engineer at SUSE, based in San Benedetto del Tronto, Italy.">
 <meta name="color-scheme" content="light">
@@ -170,7 +170,8 @@ h1 {
 
 /* ---------- the ruler ----------
    Every position derives from --total (months on the track, set on the
-   element) and, per period, from --a (start month) and --n (months). */
+   element and raised to the current month by the script inside the track)
+   and, per period, from --a (start month) and --n (months). */
 
 .track {
   --jan: 8;                                   /* months from the start of the track (May 2015) to the first January */
@@ -182,7 +183,12 @@ h1 {
 /* year labels: the first marks the start of the track, the last is "now" at
    its end, every other one is centred on its January tick, twelve months
    after the one before. A label that would touch "now", or fall past the end
-   of the track, wraps onto a second line and is cut off. */
+   of the track, wraps onto a second line and is cut off.
+   Checked month by month from 360px to 1920px: the labels that show keep
+   clear of each other until the end of 2046. They get tight on phones and
+   around 1000px from about 2042 and would touch there from 2048; by then
+   the thinning further down (every third label on phones, every second on
+   tablets, all of them from 1000px) needs a wider step. */
 .years {
   --lab: 5ch;                                 /* the box of one label */
   --end: 4.5ch;                               /* room kept for "now" */
@@ -206,6 +212,15 @@ h1 {
 }
 .years span:first-child { margin-left: 0; text-align: left }
 .years span:nth-child(2) { margin-left: calc(var(--jan) * var(--yu) - 1.5 * var(--lab)) }
+/* The first label is flush left, not centred on a tick, so as the years add up
+   the next label on the line comes close to it. Whichever of the three after
+   it would stand less than 1.5ch away (its tick less than 7.5ch from the start:
+   4ch for the first label, 1.5ch of air, 2ch for half its own text) is pushed
+   below the line, where it is cut off. The large factor makes the margin jump
+   from 0 to 3em; round() turns it into an exact step where it is supported. */
+.years span:nth-child(2) { margin-top: clamp(0px, (7.5ch - var(--jan) * var(--yu)) * 10000000, 3em); margin-top: round(up, clamp(0px, (7.5ch - var(--jan) * var(--yu)) * 10000000, 3em), 3em) }
+.years span:nth-child(3) { margin-top: clamp(0px, (7.5ch - (var(--jan) + 12) * var(--yu)) * 10000000, 3em); margin-top: round(up, clamp(0px, (7.5ch - (var(--jan) + 12) * var(--yu)) * 10000000, 3em), 3em) }
+.years span:nth-child(4) { margin-top: clamp(0px, (7.5ch - (var(--jan) + 24) * var(--yu)) * 10000000, 3em); margin-top: round(up, clamp(0px, (7.5ch - (var(--jan) + 24) * var(--yu)) * 10000000, 3em), 3em) }
 .years span:last-child {
   position: absolute;
   right: 0;
@@ -231,6 +246,12 @@ h1 {
   background-size: 100% 100%, 100% 8px, 100% 5px;
   -webkit-print-color-adjust: exact;
   print-color-adjust: exact;                  /* the ticks are backgrounds: keep them on paper */
+}
+/* Below 700px there are no month ticks, and a January or July tick that falls
+   within a few pixels of the end of the ruler would read as a doubled border:
+   there the ticks stop 6px before the end. */
+@media screen and (max-width: 699.98px) {
+  .axis { padding-right: 6px; background-clip: content-box }
 }
 
 /* ---------- the periods: a bracket on the ruler, an entry below ---------- */
@@ -637,15 +658,22 @@ footer a { overflow-wrap: anywhere; padding: 0.22em 0 }
       THE CAREER TRACK. It starts in May 2015; a month is one unit.
       Month number of a date = (year - 2015) x 12 + month - 5     (May 2015 = 0, Jan 2021 = 68)
 
-      To move "now" forward
+      "now" moves by itself. The script at the head of the track reads the
+      visitor's date, raises --total to the current month and adds the year
+      labels that are missing. It never shortens the track and leaves the
+      periods alone.
+
+      What is written here is the fallback for readers without scripts: the
+      ruler then ends at the committed month. Refresh it whenever the page is
+      edited
         1. set --total on the track to the number of months from May 2015 to
            the current month, both included: (year - 2015) x 12 + month - 4
            (December 2026 = 140). The ticks and the last bracket follow.
-        2. each January add one line with the new year to the list of years,
-           just before "now". A year label that would touch "now" hides itself
-           by rule, so a new year may not show for its first months.
+        2. if a new year has begun, add one line with it to the list of
+           years, just before "now". A year label that would touch "now" hides
+           itself by rule, so a new year may not show for its first months.
 
-      To add a period
+      To add a period (always by hand, the script does not know about jobs)
         1. give the entry that was the last one its length in months, --n
            (for Jan 2021 to Dec 2026: --n:72), and its closing date.
         2. copy an entry, put it last, set --a to its start month counted from
@@ -654,8 +682,54 @@ footer a { overflow-wrap: anywhere; padding: 0.22em 0 }
            change its number and its text. The spans with class line or nb
            inside the texts only steer line breaks and are optional.
       The brackets, their numbers and the layout of the entries need no change.
+
+      The script below is the only one on the page. It stands at the head of
+      the track, before the ruler, so that the ruler is never drawn at its
+      committed length first and then moved. The Content-Security-Policy at
+      the top of the file allows it by the SHA-256 hash of its exact text,
+      spaces and line breaks included, so after any edit of it rebuild and put
+      the output of this command in script-src. Its last word is the path of
+      the built page; the [<] keeps the command from matching this comment.
+
+      python3 -c "import re,sys,hashlib,base64; s=re.search(rb'[<]script>(.*?)[<]/script>',open(sys.argv[1],'rb').read(),re.S).group(1); print(chr(39)+'sha256-'+base64.b64encode(hashlib.sha256(s).digest()).decode()+chr(39))" variants/v2-paper.html
+
+      With a wrong hash the browser refuses the script and the page stays as
+      committed. The file must keep LF line endings, or the command and the
+      browser disagree. The script also stops following the clock twenty years
+      after the committed month, so refresh the fallback above before then.
     -->
     <div class="track" data-track style="--total:140">
+      <script>
+        /* Moves "now" on the career track to the visitor's current month and adds the year
+           labels that are missing. It only ever lengthens the track and touches nothing else. */
+        (function () {
+          try {
+            var track = document.querySelector('[data-track]');
+            var total = parseInt(track.style.getPropertyValue('--total'), 10);   // committed months
+            var date = new Date();
+            var year = date.getFullYear();
+            var n = (year - 2015) * 12 + date.getMonth() - 3;                    // getMonth() is 0 to 11
+            // A clock at or before the committed month changes nothing. One more than
+            // 20 years (240 months) past it is taken as broken and ignored as well.
+            // The test is a negation so that a number that cannot be read stops here too.
+            if (!(n > total && n <= total + 240)) return;
+            track.style.setProperty('--total', n);
+            // The labels come after this script and are not there yet: wait for the whole page.
+            document.addEventListener('DOMContentLoaded', function () {
+              try {
+                var now = track.querySelector('.years').lastElementChild;         // the "now" label
+                var last = parseInt(now.previousElementSibling.textContent, 10);  // last committed year
+                if (!(last >= 2015)) return;
+                for (var y = last + 1; y <= year; y++) {
+                  var label = document.createElement('span');
+                  label.textContent = y;
+                  now.parentNode.insertBefore(label, now);
+                }
+              } catch (e) {}
+            });
+          } catch (e) {}
+        })();
+      </script>
       <div class="ruler" role="img" aria-label="Timeline from May 2015 to today, with a tick at each January; the periods listed below are marked on it in proportion to their length">
         <div class="years">
           <span>2015</span>

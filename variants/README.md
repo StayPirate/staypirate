@@ -21,7 +21,7 @@ python3 variants/build.py
 ```
 
 `build.py` uses only the Python standard library. It replaces `{{font:NAME}}`
-with `assets/fonts/NAME.woff2` and `{{photo}}` with `assets/photo-standin.jpg`,
+with `assets/fonts/NAME.woff2` and `{{photo}}` with `assets/photo.jpg`,
 both as data URIs. It fails if a placeholder is left, if the page is over
 300 KB, or if a script hash is stale (see "Script hashes").
 
@@ -33,8 +33,8 @@ the footer (the email address).
 - The fonts are Newsreader (400, 400 italic, 500) and IBM Plex Mono (400),
   subsetted to Basic Latin plus a few punctuation marks and arrows, both under
   the SIL Open Font License 1.1.
-- `assets/photo-standin.jpg` is a crop of the portrait from the old site. It
-  stands in until a current photo is supplied.
+- `assets/photo.jpg` is the portrait, 720 by 900 pixels and under 60 KB. To
+  change it, replace the file with one of the same shape and rebuild.
 
 ## Script hashes
 

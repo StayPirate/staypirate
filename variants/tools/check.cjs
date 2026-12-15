@@ -7,6 +7,7 @@
 //   [data-photo]    the photo (the <img> or its frame)
 //   [data-intro]    the element that wraps the whole intro text, nothing else
 //   [data-track]    the career track
+//   [data-mail]     the email address inside the contact sentence, written as README.md describes
 const path = require('path');
 const fs = require('fs');
 const http = require('http');
@@ -19,8 +20,14 @@ const INTRO = [
   `My grandfather used to say: "If at the end of the day you realize that you've learned something new, even a simple thing that a day earlier you didn't know, then you didn't waste your day". Since he's gone, I've been trying to put that into practice and never let a day pass by without having expanded my knowledge. Hopefully, one day I'll turn into a man as great as he was.`,
 ].join(' ');
 
+// The owner's email address, in two parts. It is never written in one piece in this repository, this file included:
+// the checks join the parts while they run, and refuse a built page from which a program could read the address
+// without a browser. README.md explains why.
+const MAIL_USER = 'gianluca.gabrielli';
+const MAIL_HOST = 'pm.me';
+
+// The links written in the file. With scripts the page has one more, the link that opens the mail program (see the mail checks).
 const ALLOWED_LINKS = new Set([
-  'mailto:gianluca.gabrielli@protonmail.com',
   'https://linkedin.com/in/gianlucagabrielli',
   'https://github.com/StayPirate',
   'https://github.com/vulnwatch/sentinel',
@@ -32,7 +39,7 @@ const ALLOWED_LINKS = new Set([
 const FORBIDDEN = [
   /pgp/i, /gpg/i, /\bssh\b/i, /omemo/i, /\bring id\b/i, /comodo/i, /keybase/i, /telegram/i,
   /vcard/i, /\.vcf/i, /bitcoin address/i, /\bzcash\b/i, /ethereum/i, /\+39/, /342 ?99/,
-  /crazybyte\s*(?:@|\[at\])/i, /jogging/i, /fingerprint/i, /lorem ipsum/i, /google-analytics/i,
+  /crazybyte\s*(?:@|\[at\])/i, /jogging/i, /fingerprint/i, /lorem ipsum/i, /google-analytics/i, /protonmail/i,
 ];
 
 const norm = (s) => s.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, ' ').trim();
@@ -45,6 +52,8 @@ const norm = (s) => s.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replac
   const html = fs.readFileSync(file, 'utf8');
   const results = [];
   const add = (id, pass, detail) => results.push({ id, pass: !!pass, detail });
+  const address = `${MAIL_USER}@${MAIL_HOST}`;
+  const mailHref = `mailto:${address}`;   // exists only at run time, in the page as in this script
 
   // --- static checks -------------------------------------------------------
   const size = fs.statSync(file).size;
@@ -119,6 +128,47 @@ const norm = (s) => s.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replac
   });
   const firstDiff = (a, b) => { let i = 0; while (i < a.length && a[i] === b[i]) i++; return `from character ${i}: "${a.slice(i, i + 50)}" against "${b.slice(i, i + 50)}"`; };
   let shown = '';   // the visible text with scripts on
+  // What a visitor gets of the email address: the sentence around [data-mail] as it is rendered and as it is selected for copying,
+  // the links that open a mail program, the number of lines the address takes, and the hidden pieces of it that show after all.
+  const mailState = (page) => page.evaluate(() => {
+    const m = document.querySelector('[data-mail]');
+    if (!m) return null;
+    const p = m.closest('p, li, address') || m.parentElement;
+    const range = document.createRange(); range.selectNodeContents(p);
+    const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(range);
+    const selected = sel.toString(); sel.removeAllRanges();
+    const inner = document.createRange(); inner.selectNodeContents(m);
+    const tops = [...inner.getClientRects()].filter((r) => r.width > 0 && r.height > 0).sort((a, b) => a.top - b.top);
+    let lines = 0; let bottom = -Infinity;
+    for (const r of tops) { if (r.top >= bottom - 1) lines++; bottom = Math.max(bottom, r.bottom); }
+    const links = [...document.querySelectorAll('a[href]')].filter((a) => /^\s*mailto:/i.test(a.getAttribute('href')));
+    return {
+      text: p.innerText, selected, lines,
+      links: links.map((a) => ({ href: a.getAttribute('href'), text: a.innerText, inside: m.contains(a) })),
+      decoys: m.querySelectorAll('[hidden]').length,
+      decoysShown: [...m.querySelectorAll('[hidden]')].filter((e) => getComputedStyle(e).display !== 'none').length,
+    };
+  });
+  // What the browser hands to a screen reader, from its accessibility tree: the name of the first link that opens a mail program,
+  // and the text of the sentence around [data-mail], piece after piece.
+  const mailSpoken = async (page) => {
+    const cdp = await page.context().newCDPSession(page);
+    const handle = async (expression) => (await cdp.send('Runtime.evaluate', { expression })).result.objectId;
+    const m = `document.querySelector('[data-mail]')`;
+    const link = await handle(`[...document.querySelectorAll('a[href]')].find((a) => /^\\s*mailto:/i.test(a.getAttribute('href')))`);
+    const sentence = await handle(`${m} && (${m}.closest('p, li, address') || ${m}.parentElement)`);
+    let name = null; let spoken = '';
+    if (link) {
+      const node = (await cdp.send('Accessibility.getPartialAXTree', { objectId: link, fetchRelatives: false })).nodes[0];
+      name = node && node.role && node.role.value === 'link' && node.name ? node.name.value : null;
+    }
+    if (sentence) {
+      const { nodes } = await cdp.send('Accessibility.queryAXTree', { objectId: sentence, role: 'StaticText' });
+      spoken = nodes.filter((n) => !n.ignored).map((n) => (n.name ? n.name.value : '')).join('');
+    }
+    await cdp.detach();
+    return { name, spoken };
+  };
 
   // one request, no CSP violation, no console error
   {
@@ -146,10 +196,10 @@ const norm = (s) => s.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replac
     const bad = FORBIDDEN.filter((re) => re.test(text) || re.test(html.replace(/base64,[A-Za-z0-9+/=]+|'sha256-[A-Za-z0-9+/=]+'/g, ''))).map(String);
     add('no-obsolete-content', bad.length === 0, bad.join(' '));
     const links = await page.evaluate(() => [...document.querySelectorAll('a[href]')].map((a) => a.getAttribute('href')));
-    const badLinks = links.filter((h) => !ALLOWED_LINKS.has(h) && !h.startsWith('#'));
+    const badLinks = links.filter((h) => !ALLOWED_LINKS.has(h) && h !== mailHref && !h.startsWith('#'));
     add('links-allowed', badLinks.length === 0, badLinks.join(' '));
-    const missing = [...ALLOWED_LINKS].filter((h) => !links.includes(h));
-    add('links-complete', missing.length === 0, missing.join(' '));
+    const missing = [...ALLOWED_LINKS, mailHref].filter((h) => !links.includes(h));
+    add('links-complete', missing.length === 0, missing.map((h) => (h === mailHref ? 'the link to the email address, made by the script' : h)).join(' '));
 
     // name is the largest text
     const sizes = await page.evaluate(() => {
@@ -194,13 +244,16 @@ const norm = (s) => s.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replac
     await ctx.close();
   }
 
-  // no horizontal page scroll
+  // no horizontal page scroll, and the email address on one line
+  const mailBroken = [];
   for (const w of [360, 390, 768, 1024, 1440, 1920]) {
     const ctx = await browser.newContext({ viewport: { width: w, height: 800 } });
     const page = await ctx.newPage();
     await page.goto(base); await page.evaluate(() => document.fonts.ready);
     const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
     add(`no-hscroll@${w}`, over <= 0, over > 0 ? `overflows by ${over}px` : '');
+    const mailLines = (await mailState(page) || { lines: 0 }).lines;
+    if (mailLines !== 1) mailBroken.push(`${w}px: ${mailLines ? `on ${mailLines} lines` : 'not shown'}`);
     if (w === 360) {
       const small = await page.evaluate(() => {
         const out = []; const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
@@ -212,6 +265,8 @@ const norm = (s) => s.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replac
     await ctx.close();
   }
 
+  add('mail-on-one-line@360-1920', mailBroken.length === 0, mailBroken.join(', '));
+
   // scripts disabled: the intro is there, and the page shows the same text as with scripts
   {
     const ctx = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 1440, height: 900 } });
@@ -221,6 +276,121 @@ const norm = (s) => s.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replac
     const plain = norm((await read(page)).text);
     add('readable-without-js', t === norm(INTRO) && plain === shown, t !== norm(INTRO) ? 'the intro is not the approved text' : plain === shown ? '' : `text with scripts and without differs ${firstDiff(shown, plain)}`);
     await ctx.close();
+  }
+
+  // The email address. In the file it must be out of reach of the programs that collect addresses for spam, which read the source
+  // and run no script; on the page a person must be able to read it, copy it and hear it, with scripts and without.
+  {
+    const ctx = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 1440, height: 900 } });
+    const page = await ctx.newPage(); await page.goto(base);
+    // the file as such a program may see it: as it is, without the tags, with the character references and the percent-encoding
+    // resolved (the browser resolves the references, so that every named one is known), with the white space collapsed or dropped
+    const refs = [...new Set(html.match(/&#?[a-z0-9]+;?/gi) || [])];
+    const chars = await page.evaluate((list) => list.map((ref) => { const t = document.createElement('textarea'); t.innerHTML = ref; return t.value; }), refs);
+    const table = new Map(refs.map((ref, i) => [ref, chars[i]]));
+    const decoded = html.replace(/&#?[a-z0-9]+;?/gi, (ref) => table.get(ref));
+    const unpercent = (s) => s.replace(/%([0-9a-f]{2})/gi, (m, hex) => String.fromCharCode(parseInt(hex, 16)));
+    const untag = (s, by) => s.replace(/<[^>]*>/g, by);
+    const squeeze = (s) => s.replace(/[\s\u00ad\u200b-\u200d\u2060\ufeff]+/g, '');   // white space and the characters that take no room
+    const all = untag(unpercent(decoded), '');
+    const domText = await page.evaluate(() => document.documentElement.textContent);
+    const bodyText = await page.evaluate(() => document.body.textContent);
+    const views = [
+      ['the file as it is', html],
+      ['tags removed', untag(html, '')],
+      ['tags replaced by spaces', untag(html, ' ')],
+      ['character references decoded', decoded],
+      ['percent-encoding decoded', unpercent(html)],
+      ['white space collapsed', html.replace(/\s+/g, ' ')],
+      ['white space dropped', squeeze(html)],
+      ['all of these together', all.replace(/\s+/g, ' ')],
+      ['all of these together, white space dropped', squeeze(all)],
+      ['document.body.textContent', bodyText],
+      ['document.body.textContent, white space dropped', squeeze(bodyText)],
+      ['textContent of the whole document', domText],
+    ];
+    const anyAt = new RegExp(`[a-z0-9._%+-]{1,64}@${MAIL_HOST.replace(/\W/g, '\\$&')}`, 'i');   // any address at the owner's domain
+    const around = (s, i) => JSON.stringify(s.slice(Math.max(0, i - 30), i + 40));
+    const found = []; const scheme = [];
+    for (const [label, s] of views) {
+      const at = s.toLowerCase().indexOf(address.toLowerCase());
+      const hit = at >= 0 ? at : s.search(anyAt);
+      if (hit >= 0) found.push(`${label}: ${around(s, hit)}`);
+      const sch = s.search(/mailto:/i);
+      if (sch >= 0) scheme.push(`${label}: ${around(s, sch)}`);
+    }
+    add('mail-no-mailto-in-file', scheme.length === 0, scheme.length ? scheme.join(' | ').slice(0, 400) : `${views.length} readings of the file`);
+    add('mail-not-harvestable', found.length === 0, found.length ? found.join(' | ').slice(0, 400) : `${views.length} readings of the file, none holds an address at ${MAIL_HOST}`);
+    await ctx.close();
+
+    // on the page, without scripts and with them, on screen and in print
+    const got = {};
+    for (const js of [false, true]) {
+      const mode = js ? 'js-on' : 'js-off';
+      const c = await browser.newContext({ javaScriptEnabled: js, viewport: { width: 1440, height: 900 } });
+      const pg = await c.newPage(); await pg.goto(base); await pg.evaluate(() => document.fonts.ready);
+      const st = await mailState(pg);
+      if (!st) {
+        for (const id of ['readable', 'selectable', 'spoken', 'printed']) add(`mail-${id}-${mode}`, false, 'no [data-mail] on the page');
+        add(js ? 'mail-link-js-on' : 'mail-no-link-js-off', false, 'no [data-mail] on the page');
+        await c.close(); continue;
+      }
+      got[mode] = st;
+      const one = (s) => norm(s).includes(address);
+      add(`mail-readable-${mode}`, one(st.text) && st.decoysShown === 0,
+        one(st.text) ? (st.decoysShown ? `${st.decoysShown} hidden piece(s) of the address are displayed` : '') : `the sentence reads: ${norm(st.text)}`);
+      add(`mail-selectable-${mode}`, one(st.selected) && norm(st.selected) === norm(st.text), one(st.selected) ? (norm(st.selected) === norm(st.text) ? '' : `selected "${norm(st.selected)}", shown "${norm(st.text)}"`) : `selecting the sentence gives: ${norm(st.selected)}`);
+      const ax = await mailSpoken(pg);
+      add(`mail-spoken-${mode}`, one(ax.spoken), one(ax.spoken) ? '' : `the accessibility tree gives: ${norm(ax.spoken)}`);
+      if (js) {
+        const l = st.links[0];
+        const ok = st.links.length === 1 && l.href === mailHref && l.inside && norm(l.text) === address && ax.name === address;
+        add('mail-link-js-on', ok, ok ? 'one link, to the address, named by the address'
+          : st.links.length !== 1 ? `${st.links.length} links open a mail program, expected one`
+            : [l.href === mailHref ? '' : `href is "${l.href}"`, l.inside ? '' : 'the link is outside [data-mail]', norm(l.text) === address ? '' : `its text is "${norm(l.text)}"`,
+              ax.name === address ? '' : `its accessible name is ${JSON.stringify(ax.name)}`].filter(Boolean).join('; '));
+      } else {
+        add('mail-no-link-js-off', st.links.length === 0 && st.decoys > 0,
+          st.links.length ? `${st.links.length} link(s) to a mail program without scripts: ${st.links.map((x) => x.href).join(' ')}` : st.decoys ? '' : 'nothing with the hidden attribute stands inside [data-mail]');
+      }
+      await pg.emulateMedia({ media: 'print' });
+      const pr = await mailState(pg);
+      add(`mail-printed-${mode}`, one(pr.text) && pr.decoysShown === 0 && pr.lines === 1,
+        one(pr.text) ? (pr.lines === 1 ? '' : pr.lines ? `in print the address is on ${pr.lines} lines` : 'in print the address is not shown') : `in print the sentence reads: ${norm(pr.text)}`);
+      await pg.emulateMedia({ media: 'screen' });
+      if (js && st.links.length === 1) {
+        // the link looks like the link that follows it in the footer, also under keyboard focus
+        const look = () => pg.evaluate(() => {
+          const cs = getComputedStyle(document.activeElement);
+          return ['color', 'textDecorationLine', 'textDecorationStyle', 'textDecorationThickness', 'textUnderlineOffset', 'fontFamily', 'fontSize', 'fontWeight', 'fontStyle',
+            'paddingTop', 'paddingBottom', 'outlineStyle', 'outlineWidth', 'outlineColor', 'outlineOffset', 'borderRadius', 'boxShadow', 'cursor'].map((k) => `${k} ${cs[k]}`);
+        });
+        const rest = () => pg.evaluate(() => {
+          const a = [...document.querySelectorAll('a[href]')]; const i = a.findIndex((x) => /^mailto:/i.test(x.getAttribute('href')));
+          const pick = (e) => { const cs = getComputedStyle(e); return ['color', 'textDecorationLine', 'textDecorationColor', 'outlineStyle'].map((k) => `${k} ${cs[k]}`); };
+          return a[i + 1] ? [pick(a[i]), pick(a[i + 1])] : null;
+        });
+        const atRest = await rest();
+        let onMail = false;
+        for (let i = 0; i < 40 && !onMail; i++) {
+          await pg.keyboard.press('Tab');
+          onMail = await pg.evaluate(() => /^mailto:/i.test((document.activeElement.getAttribute && document.activeElement.getAttribute('href')) || ''));
+        }
+        const a = onMail ? await look() : [];
+        await pg.keyboard.press('Tab');
+        const next = await pg.evaluate(() => document.activeElement.tagName === 'A' && !!document.activeElement.closest('footer'));
+        const b = next ? await look() : [];
+        const diff = !atRest ? ['no link after it to compare with'] : !onMail ? ['the link cannot be reached with the Tab key'] : !next ? ['no footer link follows it in the Tab order']
+          : [...atRest[0].filter((v, i) => v !== atRest[1][i]).map((v) => `at rest ${v}`), ...a.filter((v, i) => v !== b[i]).map((v) => `focused ${v}`)];
+        const ring = a.some((v) => /^outlineStyle (?!none)/.test(v)) && a.some((v) => /^outlineWidth ([2-9]|\d\d)/.test(v));
+        add('mail-link-like-footer-links', diff.length === 0 && ring, diff.length ? `differs from the next link: ${diff.join(', ')}` : ring ? 'same style at rest and under focus' : 'no focus ring');
+      } else if (js) add('mail-link-like-footer-links', false, 'no single link to compare');
+      await c.close();
+    }
+    if (got['js-on'] && got['js-off']) {
+      const same = norm(got['js-on'].text) === norm(got['js-off'].text);
+      add('mail-script-changes-no-text', same, same ? '' : `with scripts "${norm(got['js-on'].text)}", without "${norm(got['js-off'].text)}"`);
+    }
   }
 
   // a page with a script: the career track follows the visitor's clock, only ever forward, and is the committed one without scripts.

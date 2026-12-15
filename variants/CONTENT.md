@@ -86,13 +86,29 @@ List form, same facts:
 
 ## Contact
 
-> Write to me at [gianluca.gabrielli@protonmail.com](mailto:gianluca.gabrielli@protonmail.com), or find me on [LinkedIn](https://linkedin.com/in/gianlucagabrielli) and [GitHub](https://github.com/StayPirate).
+> Write to me at *the email address*, or find me on [LinkedIn](https://linkedin.com/in/gianlucagabrielli) and [GitHub](https://github.com/StayPirate).
+
+The email address is the first part below, an at sign, and the second part,
+with no space:
+
+| Before the at sign | After the at sign |
+| --- | --- |
+| `gianluca.gabrielli` | `pm.me` |
+
+It is never written in one piece in this repository: not in this file, not in
+the page source, not in a link, not in the JSON-LD, not in the checker. The
+repository and the page are public, and programs that collect addresses for
+spam read exactly such files. On the page a visitor reads, selects and copies
+the whole address as usual, and with scripts it is a link that opens the mail
+program. `README.md` describes how the page does it. Keep the two parts apart
+in every file, encoded forms included.
 
 The link texts may also be the bare addresses: `linkedin.com/in/gianlucagabrielli`, `github.com/StayPirate`.
 
 ## Allowed links (nothing else)
 
-- `mailto:gianluca.gabrielli@protonmail.com`
+- The link that opens the mail program for the address in the Contact section.
+  It is not in the page source: the page's script makes it in the browser.
 - `https://linkedin.com/in/gianlucagabrielli`
 - `https://github.com/StayPirate`
 - `https://github.com/vulnwatch/sentinel`
@@ -103,7 +119,8 @@ The link texts may also be the bare addresses: `linkedin.com/in/gianlucagabriell
 ## Never on the page
 
 Phone number, Telegram, vCard, crypto addresses, PGP or SSH keys, OMEMO, Ring,
-Comodo, Keybase, the old email address, any number or claim not in this file.
+Comodo, Keybase, the earlier email addresses, any number or claim not in this
+file. The current address only in the split form described under Contact.
 No `#secure` view until current channels are supplied.
 
 ## JSON-LD (type Person)
@@ -117,8 +134,9 @@ No `#secure` view until current channels are supplied.
   "jobTitle": "Security engineer",
   "worksFor": { "@type": "Organization", "name": "SUSE" },
   "address": { "@type": "PostalAddress", "addressLocality": "San Benedetto del Tronto", "addressCountry": "IT" },
-  "email": "mailto:gianluca.gabrielli@protonmail.com",
   "alumniOf": { "@type": "CollegeOrUniversity", "name": "University of Camerino" },
   "sameAs": ["https://linkedin.com/in/gianlucagabrielli", "https://github.com/StayPirate"]
 }
 ```
+
+No `email` property: it would put the address in the source in one piece.

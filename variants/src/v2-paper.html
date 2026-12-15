@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vGkb3WWHUdIrE9+FDtuVjAzfj5fE9KlTu8yK7w/+5F4='; style-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vGkb3WWHUdIrE9+FDtuVjAzfj5fE9KlTu8yK7w/+5F4=' 'sha256-ES9h7ST9L0DEdlAwrXcBnaYbHxxLjJ/BZ24zVoX7U3I='; style-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'">
 <title>Gianluca Gabrielli – Security engineer at SUSE</title>
 <meta name="description" content="Personal site of Gianluca Gabrielli, security engineer at SUSE, based in San Benedetto del Tronto, Italy.">
 <meta name="color-scheme" content="light">
@@ -29,6 +29,10 @@
 }
 
 *, *::before, *::after { box-sizing: border-box }
+
+/* what carries the hidden attribute is never shown, whatever another rule says.
+   The email address in the footer depends on it: see the comment there. */
+[hidden] { display: none !important }
 
 html {
   background: var(--paper);
@@ -380,6 +384,7 @@ h1 {
 footer { margin-top: 2.25rem }
 footer p { font-size: 1.125rem; line-height: 1.6; text-wrap: balance }
 footer a { overflow-wrap: anywhere; padding: 0.22em 0 }
+.mail { white-space: nowrap }   /* the email address stays in one piece on one line */
 
 /* ---------- wide phones: the stacked portrait stops growing ---------- */
 
@@ -620,7 +625,6 @@ footer a { overflow-wrap: anywhere; padding: 0.22em 0 }
   "jobTitle": "Security engineer",
   "worksFor": { "@type": "Organization", "name": "SUSE" },
   "address": { "@type": "PostalAddress", "addressLocality": "San Benedetto del Tronto", "addressCountry": "IT" },
-  "email": "mailto:gianluca.gabrielli@protonmail.com",
   "alumniOf": { "@type": "CollegeOrUniversity", "name": "University of Camerino" },
   "sameAs": ["https://linkedin.com/in/gianlucagabrielli", "https://github.com/StayPirate"]
 }
@@ -683,20 +687,25 @@ footer a { overflow-wrap: anywhere; padding: 0.22em 0 }
            inside the texts only steer line breaks and are optional.
       The brackets, their numbers and the layout of the entries need no change.
 
-      The script below is the only one on the page. It stands at the head of
-      the track, before the ruler, so that the ruler is never drawn at its
-      committed length first and then moved. The Content-Security-Policy at
-      the top of the file allows it by the SHA-256 hash of its exact text,
-      spaces and line breaks included, so after any edit of it rebuild and put
-      the output of this command in script-src. Its last word is the path of
-      the built page; the [<] keeps the command from matching this comment.
+      The script below stands at the head of the track, before the ruler, so
+      that the ruler is never drawn at its committed length first and then
+      moved. The page has one other script, after the contact sentence in the
+      footer; the comment there explains it. The Content-Security-Policy at
+      the top of the file allows each of the two by the SHA-256 hash of its
+      exact text, spaces and line breaks included, so after any edit of a
+      script rebuild and run this command. It prints one hash for each script,
+      in the order of the page (the track first, the footer second): put them
+      in script-src, in that order, with a space between them. The last word
+      of the command is the path of the built page; the [<] keeps the command
+      from matching this comment.
 
-      python3 -c "import re,sys,hashlib,base64; s=re.search(rb'[<]script>(.*?)[<]/script>',open(sys.argv[1],'rb').read(),re.S).group(1); print(chr(39)+'sha256-'+base64.b64encode(hashlib.sha256(s).digest()).decode()+chr(39))" variants/v2-paper.html
+      python3 -c "import re,sys,hashlib,base64; [print(chr(39)+'sha256-'+base64.b64encode(hashlib.sha256(s).digest()).decode()+chr(39)) for s in re.findall(rb'[<]script>(.*?)[<]/script>',open(sys.argv[1],'rb').read(),re.S)]" variants/v2-paper.html
 
-      With a wrong hash the browser refuses the script and the page stays as
-      committed. The file must keep LF line endings, or the command and the
-      browser disagree. The script also stops following the clock twenty years
-      after the committed month, so refresh the fallback above before then.
+      With a wrong hash the browser refuses that script and its part of the
+      page stays as committed. The file must keep LF line endings, or the
+      command and the browser disagree. The script below also stops following
+      the clock twenty years after the committed month, so refresh the
+      fallback above before then.
     -->
     <div class="track" data-track style="--total:140">
       <script>
@@ -828,7 +837,52 @@ footer a { overflow-wrap: anywhere; padding: 0.22em 0 }
 
 <footer>
   <h2>Contact</h2>
-  <p>Write to me at <a href="mailto:gianluca.gabrielli@protonmail.com">gianluca.gabrielli@protonmail.com</a>, or find me on <a href="https://linkedin.com/in/gianlucagabrielli">LinkedIn</a> and <a href="https://github.com/StayPirate">GitHub</a>.</p>
+  <!--
+    THE EMAIL ADDRESS. This file is public, and so is the repository it lives
+    in, so the address is never written in one piece: not here, not in a link,
+    not in the structured data in the head, not in a comment. Programs that
+    collect addresses for spam read the source of a page; most run no script
+    and apply no style sheet.
+
+    In the sentence below the address is plain text in three pieces: the part
+    before the at sign in [data-u], the at sign, the domain in [data-d]. The
+    piece between them carries the hidden attribute: no browser shows it,
+    selects it, copies it, prints it or reads it aloud, so a visitor gets the
+    real address. A program that strips the tags gets the words in brackets in
+    the middle, and no address. Those words also tell a person whose reader
+    shows hidden text what to do, so keep them meaningful, and keep the
+    brackets: without them the pieces run together again once spaces are
+    dropped.
+
+    The script after the sentence turns that text into a link that opens the
+    visitor's mail program. It reads the two parts from the sentence, so its
+    text holds no address and stays the same when the address changes. Without
+    scripts the address stays readable text, which is the fallback.
+
+    To change the address, edit only the text of [data-u] and [data-d]. No
+    hash changes. After an edit of the script itself, follow the note on
+    hashes in the comment above the career track.
+  -->
+  <p>Write to me at <span class="mail" data-mail><span data-u>gianluca.gabrielli</span><span hidden> (remove this) </span>@<span data-d>pm.me</span></span>, or find me on <a href="https://linkedin.com/in/gianlucagabrielli">LinkedIn</a> and <a href="https://github.com/StayPirate">GitHub</a>.</p>
+  <script>
+    /* Turns the address in the sentence above into a link that opens the mail program.
+       The two parts are read from the page, so there is no address in this text and it
+       needs no change when the address does. It touches nothing else. */
+    (function () {
+      try {
+        var mail = document.querySelector('[data-mail]');
+        var user = mail.querySelector('[data-u]').textContent;
+        var host = mail.querySelector('[data-d]').textContent;
+        if (!user || !host) return;
+        var address = user + '@' + host;
+        var link = document.createElement('a');
+        link.setAttribute('href', 'mail' + 'to:' + address);   // the scheme is in two pieces as well: no file holds it whole
+        link.textContent = address;
+        mail.textContent = '';
+        mail.appendChild(link);
+      } catch (e) {}
+    })();
+  </script>
 </footer>
 
 </div>

@@ -1,6 +1,6 @@
-# gianlu.ca
+# How gianlu.ca is made
 
-The personal site of Gianluca Gabrielli: one self-contained page, served by
+The personal site of Gianluca Gabrielli is one self-contained page, served by
 GitHub Pages from the root of `master`. The page makes one network request,
 for itself; its styles, scripts, fonts and photo are inside it.
 
@@ -9,7 +9,10 @@ for itself; its styles, scripts, fonts and photo are inside it.
 | `index.html` | The page. It is generated: edit `_src/index.html` instead. |
 | `CNAME` | The domain GitHub Pages serves the site at. |
 | `static/` | The files the page links to: the thesis, the slides of one talk and the flyers of two. |
-| `_src/` | What the page is built from. The Jekyll build that GitHub Pages runs skips folders whose name starts with an underscore, so it is not published: do not add a `.nojekyll` file. |
+| `_src/` | What the page is built from, and this file. The Jekyll build that GitHub Pages runs skips folders whose name starts with an underscore, so it is not published: do not add a `.nojekyll` file. |
+
+There is deliberately no `README.md` at the root: the repository has the name
+of the GitHub account, so GitHub would show that file on the profile page.
 
 ## Edit and build
 

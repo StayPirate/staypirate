@@ -8,9 +8,11 @@ for itself; its styles, scripts, fonts and photo are inside it.
 | --- | --- |
 | `index.html` | The page. It is generated: edit `_src/index.html` instead. |
 | `CNAME` | The domain GitHub Pages serves the site at. |
-| `README.md` | Shown on the GitHub profile, since the repository has the name of the account: keep it short. |
 | `static/` | The files the page links to: the thesis, the slides of one talk and the flyers of two. |
 | `_src/` | What the page is built from, and this file. The Jekyll build that GitHub Pages runs skips folders whose name starts with an underscore, so it is not published: do not add a `.nojekyll` file. |
+
+There is deliberately no `README.md` at the root: the repository has the name
+of the GitHub account, so GitHub would show that file on the profile page.
 
 ## Edit and build
 

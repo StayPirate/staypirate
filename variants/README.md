@@ -57,8 +57,8 @@ committed. `check.cjs` runs the brief's acceptance criteria that can be tested
 automatically: one network request, a Content-Security-Policy with the
 directives of the brief and no other, a clean console, file size, the intro
 word for word, only the approved links, the name as the largest text, photo and
-intro ending at the same height, no horizontal scroll from 360 px to 1920 px,
-axe-core WCAG 2.2 A and AA in light and dark, visible focus, and the same
+intro ending at the same height, no horizontal scroll from 360 px to 1920 px
+nor at 360 px with the text at twice its size, axe-core WCAG 2.2 A and AA in light and dark, visible focus, and the same
 visible text with JavaScript disabled as with it. For a page with a script it
 also checks that `script-src` lists only the hashes of the scripts on the page
 with no `script-src-elem` or `script-src-attr` beside it, that the career track
@@ -109,50 +109,102 @@ references and percent-encoding. Most run no script and apply no style sheet.
 So the address is **never written in one piece in any committed file**, in any
 encoding: not in the page, not in a link, not in the JSON-LD, not in a
 comment, not in `CONTENT.md`, not in `check.cjs`, not here. The part before
-the at sign and the domain are always kept apart.
+the at sign and the domain are always kept apart, and on the page the part
+before the at sign is written exactly once.
 
 In `src/v2-paper.html` the contact sentence holds the address as plain text in
 three pieces inside `[data-mail]`: the part before the at sign in `[data-u]`,
 the at sign, the domain in `[data-d]`. Between the first part and the at sign
-stands a short piece with the `hidden` attribute, ` (remove this) `. A browser
+stands a short piece with the `hidden` attribute, ` [remove this] `. A browser
 does not show, select, copy, print or read aloud what is hidden, so a visitor
 gets the real address; the style sheet repeats the rule
 (`[hidden] { display: none !important }`) so that no other rule can undo it. A
 program that strips the tags gets the hidden words in the middle and finds no
-address. A person whose reader ignores `hidden` sees those words, so they must
-keep making sense. They must also keep their brackets: without them the pieces
-form something address-shaped again once the spaces are dropped.
+address. Three things about the hidden piece are deliberate:
+
+- It is made of words. A person whose reader ignores `hidden` sees them, so
+  they must tell that person what to do.
+- It stands in square brackets. Without brackets the pieces form something
+  address-shaped again once the spaces are dropped. Round brackets are worse
+  than none: `(...)` is a comment in the syntax of mail addresses (RFC 5322),
+  so a mail parser skips it and returns the real address.
+- It stands before the at sign. After it, a program that strips the tags
+  would get a working-looking address at another domain, which may be
+  somebody else's mailbox.
 
 The second inline script of the page, right after the sentence, turns that
 text into a link that opens the visitor's mail program. It reads the two parts
-from the sentence and joins them, so the script holds no address; it even
-writes the scheme name of the link in two pieces. The text of the link is the
-address, so the page reads the same with scripts and without, and the link
-takes the style and the focus ring of the other footer links. Without scripts,
-or if the browser refuses the script, the address stays readable, selectable
-text. The print style sheet needs nothing special: the address prints as part
-of the sentence, and the table of link addresses under it lists the web links
-only.
+from the sentence and joins them, so the script holds no address. It also
+writes the scheme name of the link in two pieces, so that the page does not
+hold that word whole either (this file and `check.cjs` do, with no address
+after it, which is harmless). The text of the link is the address, so the page
+reads the same with scripts and without, and the link takes the style and the
+focus ring of the other footer links. Without scripts, or if the browser
+refuses the script, the address stays readable, selectable text. The print
+style sheet needs nothing special: the address prints as part of the sentence,
+and the table of link addresses under it lists the web links only.
 
-What this does not stop: a program that runs the page in a real browser, or
-that knows this page in particular. Nothing readable by people can.
+Nothing in the address invites a line break, so it stays on one line at every
+width from 360 px. It is not forced to: like the links, it may break as a last
+resort (`overflow-wrap: anywhere`), so that a reader who enlarges the text a
+lot gets a broken address instead of a page wider than the screen.
 
-- To change the address, edit the text of `[data-u]` and `[data-d]` in
-  `src/v2-paper.html`, the two cells in the Contact section of `CONTENT.md`
-  and the constants `MAIL_USER` and `MAIL_HOST` in `tools/check.cjs`, then
-  rebuild. The script does not change, so no hash changes.
-- Do not add the address anywhere else, and do not add an `email` property to
-  the JSON-LD.
+What this does not stop, and no way of writing an address that people can read
+will:
 
-`check.cjs` reads the built file the way such programs do (as it is, without
-tags, with character references and percent-encoding decoded, with white space
-collapsed or dropped, and as the text of the document) and fails if any reading
-holds `mailto:` or an address at the owner's domain. It also checks, with
-scripts off and on, that the sentence as rendered, as selected for copying, as
-given to screen readers and as printed holds the address in one piece on one
-line; that with scripts there is exactly one mail link, to the address, named
-by the address and styled like its neighbour, also under focus; and that
-without scripts there is none.
+- A program that runs the page in a real browser. Once the script has run, the
+  page holds an ordinary mail link. That is the price of a link that can be
+  clicked; building the link only at the first pointer or keyboard contact
+  would lower it a little, at the cost of more script.
+- A program written against this very trick: one that drops bracketed inserts
+  or the words "remove this", that honours `hidden` without a browser, or that
+  joins the text around a lone at sign. Any hidden piece can be undone by
+  someone who aims at it; square brackets only close the route that the mail
+  standard itself offers.
+- Addresses published elsewhere. The other variants and the old site files in
+  this repository, and its history, still hold earlier addresses of the owner.
+  Do not use the new address as the author address of commits either.
+
+To change the address:
+
+- Edit the text of `[data-u]` and `[data-d]` in `src/v2-paper.html`, the two
+  cells in the Contact section of `CONTENT.md` and the constants `MAIL_USER`
+  and `MAIL_HOST` in `tools/check.cjs`, then rebuild. The script does not
+  change, so no hash changes.
+- Do not add the address anywhere else, whole or in part, in any spelling
+  (no `[at]`, no reversed or encoded copy, no second copy of the first part),
+  and do not add an `email` or `contactPoint` property to the JSON-LD.
+
+`check.cjs` guards all of this with the checks whose name starts with `mail-`:
+
+- `mail-markup-as-designed`: `[data-mail]` holds `[data-u]`, one hidden piece,
+  the at sign and `[data-d]`, in this order and nothing else; the two parts are
+  those of the address; the hidden piece has words, a sign that no address
+  holds, and is not a `(...)` comment.
+- `mail-not-harvestable` and `mail-no-mailto-in-file` read the built file the
+  way such programs do: as it is; with character references and
+  percent-encoding decoded, twice; with the escapes of JavaScript, JSON and CSS
+  decoded; with look-alike characters folded and invisible ones dropped;
+  without tags; with white space collapsed or dropped; with everything but
+  ASCII dropped; with `(...)` comments dropped; with joined strings
+  (`'a' + 'b'`) put together; with a written-out "at" turned into an at sign;
+  and as the text of the document. In every reading the part before the at
+  sign must occur exactly once, nothing may have the shape of an address at
+  any domain, and `mailto:` may not occur. The first part may not occur
+  backwards or in base64 either.
+- `mail-not-in-json-ld`: the structured data, as a JSON parser returns it, has
+  no `email` or `contactPoint` and no value holding an at sign or a part of
+  the address.
+- With scripts off and on, the sentence as rendered, as selected for copying,
+  as given to screen readers and as printed holds the address in one piece on
+  one line; with scripts there is exactly one mail link, to the address, named
+  by the address and styled like its neighbour, also under focus; without
+  scripts there is none; and the script changes no visible text.
+- `no-hscroll@360-text-200%`: at 360 px with the text at twice its size the
+  page does not scroll sideways and the address is not cut off.
+
+A reading that reports a second copy of the first part means just that: write
+the name with a space, as in the heading, wherever the address is not meant.
 
 ## Script hashes
 

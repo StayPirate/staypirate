@@ -101,7 +101,9 @@ repository and the page are public, and programs that collect addresses for
 spam read exactly such files. On the page a visitor reads, selects and copies
 the whole address as usual, and with scripts it is a link that opens the mail
 program. `README.md` describes how the page does it. Keep the two parts apart
-in every file, encoded forms included.
+in every file, encoded or spelled-out forms ("at" in words or in brackets)
+included, and write the first part nowhere else on the page: the checker
+allows it once, in the contact sentence.
 
 The link texts may also be the bare addresses: `linkedin.com/in/gianlucagabrielli`, `github.com/StayPirate`.
 

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vGkb3WWHUdIrE9+FDtuVjAzfj5fE9KlTu8yK7w/+5F4=' 'sha256-ES9h7ST9L0DEdlAwrXcBnaYbHxxLjJ/BZ24zVoX7U3I='; style-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vGkb3WWHUdIrE9+FDtuVjAzfj5fE9KlTu8yK7w/+5F4=' 'sha256-4ZXt0/C/6iLWGoeR2AqokR4WL9cQ/P6HWKIhv0NooHQ='; style-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'">
 <title>Gianluca Gabrielli – Security engineer at SUSE</title>
 <meta name="description" content="Personal site of Gianluca Gabrielli, security engineer at SUSE, based in San Benedetto del Tronto, Italy.">
 <meta name="color-scheme" content="light">
@@ -384,7 +384,9 @@ h1 {
 footer { margin-top: 2.25rem }
 footer p { font-size: 1.125rem; line-height: 1.6; text-wrap: balance }
 footer a { overflow-wrap: anywhere; padding: 0.22em 0 }
-.mail { white-space: nowrap }   /* the email address stays in one piece on one line */
+.mail { overflow-wrap: anywhere }   /* nothing in the email address invites a line break, so it stays on one line;
+                                      like the links, it may break as a last resort, when a reader's large text
+                                      leaves no room for it, instead of pushing the page wider than the screen */
 
 /* ---------- wide phones: the stacked portrait stops growing ---------- */
 
@@ -840,30 +842,37 @@ footer a { overflow-wrap: anywhere; padding: 0.22em 0 }
   <!--
     THE EMAIL ADDRESS. This file is public, and so is the repository it lives
     in, so the address is never written in one piece: not here, not in a link,
-    not in the structured data in the head, not in a comment. Programs that
-    collect addresses for spam read the source of a page; most run no script
-    and apply no style sheet.
+    not in the structured data in the head, not in a comment, and the part
+    before the at sign is written once on this page, in the sentence below.
+    Programs that collect addresses for spam read the source of a page; most
+    run no script and apply no style sheet.
 
     In the sentence below the address is plain text in three pieces: the part
     before the at sign in [data-u], the at sign, the domain in [data-d]. The
     piece between them carries the hidden attribute: no browser shows it,
     selects it, copies it, prints it or reads it aloud, so a visitor gets the
-    real address. A program that strips the tags gets the words in brackets in
-    the middle, and no address. Those words also tell a person whose reader
-    shows hidden text what to do, so keep them meaningful, and keep the
-    brackets: without them the pieces run together again once spaces are
-    dropped.
+    real address. A program that strips the tags gets the words in square
+    brackets in the middle, and no address. Those words also tell a person
+    whose reader shows hidden text what to do, so keep them meaningful. Keep
+    the brackets, and keep them square: without brackets the pieces run
+    together again once spaces are dropped, and round ones make a comment in
+    the syntax of mail addresses, which a mail parser skips, so that it would
+    return the real address. The hidden piece stands before the at sign, never
+    after it: there it would turn the domain into somebody else's.
 
     The script after the sentence turns that text into a link that opens the
     visitor's mail program. It reads the two parts from the sentence, so its
     text holds no address and stays the same when the address changes. Without
     scripts the address stays readable text, which is the fallback.
 
+    The class nb only keeps "or find me on" on one line, so that a narrow
+    screen does not leave "or" alone after the address.
+
     To change the address, edit only the text of [data-u] and [data-d]. No
     hash changes. After an edit of the script itself, follow the note on
     hashes in the comment above the career track.
   -->
-  <p>Write to me at <span class="mail" data-mail><span data-u>gianluca.gabrielli</span><span hidden> (remove this) </span>@<span data-d>pm.me</span></span>, or find me on <a href="https://linkedin.com/in/gianlucagabrielli">LinkedIn</a> and <a href="https://github.com/StayPirate">GitHub</a>.</p>
+  <p>Write to me at <span class="mail" data-mail><span data-u>gianluca.gabrielli</span><span hidden> [remove this] </span>@<span data-d>pm.me</span></span>, <span class="nb">or find me on</span> <a href="https://linkedin.com/in/gianlucagabrielli">LinkedIn</a> and <a href="https://github.com/StayPirate">GitHub</a>.</p>
   <script>
     /* Turns the address in the sentence above into a link that opens the mail program.
        The two parts are read from the page, so there is no address in this text and it
@@ -876,7 +885,7 @@ footer a { overflow-wrap: anywhere; padding: 0.22em 0 }
         if (!user || !host) return;
         var address = user + '@' + host;
         var link = document.createElement('a');
-        link.setAttribute('href', 'mail' + 'to:' + address);   // the scheme is in two pieces as well: no file holds it whole
+        link.setAttribute('href', 'mail' + 'to:' + address);   // the scheme is in two pieces as well, so this page does not hold it whole
         link.textContent = address;
         mail.textContent = '';
         mail.appendChild(link);

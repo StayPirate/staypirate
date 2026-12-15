@@ -26,6 +26,23 @@ const INTRO = [
 const MAIL_USER = 'gianluca.gabrielli';
 const MAIL_HOST = 'pm.me';
 
+// How a program that collects addresses may read a file: the decodings it can apply without a browser.
+const ADDRESS_SHAPED = /[a-z0-9._%+-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}/gi;   // an address at any domain
+const point = (n, keep) => (n > 0 && n <= 0x10ffff ? String.fromCodePoint(n) : keep);
+const unpercent = (s) => s.replace(/%([0-9a-f]{2})/gi, (m, hex) => String.fromCharCode(parseInt(hex, 16)));
+const unjs = (s) => s.replace(/\\u\{([0-9a-f]{1,6})\}|\\u([0-9a-f]{4})|\\x([0-9a-f]{2})/gi, (m, a, b, c) => point(parseInt(a || b || c, 16), m));   // JavaScript and JSON string escapes
+const unoctal = (s) => s.replace(/\\([0-3][0-7]{2})/g, (m, oct) => point(parseInt(oct, 8), m));   // the old octal escapes of JavaScript strings
+const uncss = (s) => s.replace(/\\([0-9a-f]{1,6})[ \t\n]?/gi, (m, hex) => point(parseInt(hex, 16), ''));   // CSS escapes
+const tidy = (s) => s.normalize('NFKC').replace(/\p{Cf}/gu, '');   // look-alike characters folded, characters that take no room dropped
+const untag = (s, by) => s.replace(/<[^>]*>/g, by);
+const squeeze = (s) => s.replace(/[\p{Cf}\p{Z}\p{Cc}\p{Mn}]+/gu, '');   // white space, control, format and combining characters dropped
+const ascii = (s) => s.replace(/[^\x00-\x7f]+/g, '');
+const unconcat = (s) => s.replace(/["'`]\s*[+,]\s*["'`]/g, '');   // 'a' + 'b' and ["a", "b"] joined
+const unspell = (s) => s.replace(/\s*[[({<]\s*at\s*[\])}>]\s*|\s+at\s+/gi, '@');   // [at], (at), " at " rewritten
+const uncomment = (s) => { let was; do { was = s; s = s.replace(/\s*\([^()]*\)\s*/g, ''); } while (s !== was); return s; };   // "(...)" is a comment in the syntax of mail addresses
+const occurrences = (s, part) => s.toLowerCase().split(part.toLowerCase()).length - 1;
+const base64Cores = (part) => ['', 'x', 'xx'].map((pad) => Buffer.from(pad + part, 'utf8').toString('base64').slice(pad ? 4 : 0, -4));   // what base64 text of anything holding the part contains
+
 // The links written in the file. With scripts the page has one more, the link that opens the mail program (see the mail checks).
 const ALLOWED_LINKS = new Set([
   'https://linkedin.com/in/gianlucagabrielli',
@@ -244,7 +261,7 @@ const norm = (s) => s.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replac
     await ctx.close();
   }
 
-  // no horizontal page scroll, and the email address on one line
+  // no horizontal page scroll, also with the text at twice its size on the narrowest screen, and the email address on one line
   const mailBroken = [];
   for (const w of [360, 390, 768, 1024, 1440, 1920]) {
     const ctx = await browser.newContext({ viewport: { width: w, height: 800 } });
@@ -261,6 +278,13 @@ const norm = (s) => s.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replac
         return out;
       });
       add('min-font-size>=11px@360', small.length === 0, small.slice(0, 4).join(', '));
+      // a reader who doubles the size of the text: the page still fits the screen, so nothing on it may refuse to break
+      await page.evaluate(() => document.documentElement.style.setProperty('font-size', '200%', 'important'));
+      const big = await page.evaluate(() => {
+        const m = document.querySelector('[data-mail]');
+        return { over: document.documentElement.scrollWidth - document.documentElement.clientWidth, mailRight: m ? Math.ceil(m.getBoundingClientRect().right) : 0 };
+      });
+      add('no-hscroll@360-text-200%', big.over <= 0 && big.mailRight <= w, big.over > 0 ? `overflows by ${big.over}px${big.mailRight > w ? ', the email address is cut off at the right edge' : ''}` : '');
     }
     await ctx.close();
   }
@@ -283,44 +307,119 @@ const norm = (s) => s.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replac
   {
     const ctx = await browser.newContext({ javaScriptEnabled: false, viewport: { width: 1440, height: 900 } });
     const page = await ctx.newPage(); await page.goto(base);
-    // the file as such a program may see it: as it is, without the tags, with the character references and the percent-encoding
-    // resolved (the browser resolves the references, so that every named one is known), with the white space collapsed or dropped
-    const refs = [...new Set(html.match(/&#?[a-z0-9]+;?/gi) || [])];
-    const chars = await page.evaluate((list) => list.map((ref) => { const t = document.createElement('textarea'); t.innerHTML = ref; return t.value; }), refs);
-    const table = new Map(refs.map((ref, i) => [ref, chars[i]]));
-    const decoded = html.replace(/&#?[a-z0-9]+;?/gi, (ref) => table.get(ref));
-    const unpercent = (s) => s.replace(/%([0-9a-f]{2})/gi, (m, hex) => String.fromCharCode(parseInt(hex, 16)));
-    const untag = (s, by) => s.replace(/<[^>]*>/g, by);
-    const squeeze = (s) => s.replace(/[\s\u00ad\u200b-\u200d\u2060\ufeff]+/g, '');   // white space and the characters that take no room
-    const all = untag(unpercent(decoded), '');
+
+    // The sentence is written as README.md describes and in no other way: inside the one [data-mail] stand the part before the at
+    // sign in [data-u], one piece with the hidden attribute, the at sign, the domain in [data-d], and nothing else.
+    const shape = await page.evaluate(() => {
+      const all = document.querySelectorAll('[data-mail]');
+      const kids = all.length ? [...all[0].childNodes].map((n) => (n.nodeType === 1
+        ? { tag: n.tagName, u: n.hasAttribute('data-u'), d: n.hasAttribute('data-d'), hidden: n.hasAttribute('hidden'), plain: n.children.length === 0 && [...n.childNodes].every((c) => c.nodeType === 3), text: n.textContent }
+        : { node: n.nodeType, text: n.nodeValue })) : [];
+      return { mails: all.length, us: document.querySelectorAll('[data-u]').length, ds: document.querySelectorAll('[data-d]').length, kids };
+    });
+    const flaws = [];
+    const [ku, kh, kat, kd] = shape.kids;
+    if (shape.mails !== 1 || shape.us !== 1 || shape.ds !== 1) flaws.push(`${shape.mails} [data-mail], ${shape.us} [data-u], ${shape.ds} [data-d] on the page, expected one of each`);
+    else if (shape.kids.length !== 4 || !(ku.u && ku.plain && !ku.hidden) || !(kh.tag && kh.hidden && kh.plain && !kh.u && !kh.d) || kat.node !== 3 || !(kd.d && kd.plain && !kd.hidden)) {
+      flaws.push(`[data-mail] must hold [data-u], one hidden piece, the at sign and [data-d], in this order and nothing else; it holds: ${shape.kids.map((k) => (k.tag ? `<${k.tag.toLowerCase()}${k.u ? ' data-u' : ''}${k.d ? ' data-d' : ''}${k.hidden ? ' hidden' : ''}>` : k.node === 3 ? JSON.stringify(k.text) : `node of type ${k.node}`)).join(' ')}`);
+    } else {
+      if (ku.text !== MAIL_USER) flaws.push(`[data-u] holds ${JSON.stringify(ku.text)}, not the first part of the address`);
+      if (kd.text !== MAIL_HOST) flaws.push(`[data-d] holds ${JSON.stringify(kd.text)}, not the domain of the address`);
+      if (kat.text !== '@') flaws.push(`between the hidden piece and [data-d] stands ${JSON.stringify(kat.text)}: the at sign must stand alone, directly before the domain`);
+      const decoy = kh.text;
+      if ((ascii(decoy).match(/[a-z]/gi) || []).length < 6) flaws.push(`the hidden piece ${JSON.stringify(decoy)} holds no readable words: it must tell a person who sees it what to do`);
+      if (uncomment(decoy).trim() === '') flaws.push(`the hidden piece ${JSON.stringify(decoy)} is a comment in the syntax of mail addresses: a mail parser skips "(...)" and returns the real address`);
+      if (/@/.test(tidy(decoy))) flaws.push(`the hidden piece ${JSON.stringify(decoy)} holds an at sign`);
+      if (!/[^\w\s.%+-]/.test(ascii(decoy))) flaws.push(`the hidden piece ${JSON.stringify(decoy)} needs a square bracket or another sign that no address holds, or it runs into the address once spaces are dropped`);
+    }
+    add('mail-markup-as-designed', flaws.length === 0, flaws.join('; ') || `the hidden piece is ${JSON.stringify(kh.text)}`);
+
+    // The file as such a program may see it: as it is, and with every decoding that needs no browser. The character references are
+    // resolved by the browser, so that every named one is known; they and the percent-encoding are resolved twice.
+    const unref = async (s) => {
+      const refs = [...new Set(s.match(/&#?[a-z0-9]+;?/gi) || [])];
+      const chars = await page.evaluate((list) => list.map((ref) => { const t = document.createElement('textarea'); t.innerHTML = ref; return t.value; }), refs);
+      const table = new Map(refs.map((ref, i) => [ref, chars[i]]));
+      return s.replace(/&#?[a-z0-9]+;?/gi, (ref) => table.get(ref));
+    };
+    const once = await unref(html);
+    const twice = unpercent(unpercent(await unref(once)));
+    const asJs = tidy(unoctal(unjs(twice)));   // every decoding at once, the backslash escapes read as JavaScript and JSON
+    const asCss = tidy(uncss(twice));          // the same, the backslash escapes read as CSS
+    const text = untag(asJs, '');
+    // Rewriting " at " also hits the sentence itself, "Write to me at" followed by the first part: those words are put back, so that
+    // what follows the first part is still read.
+    const respell = (s) => unspell(s).replace(new RegExp(`\\bme@(?=${MAIL_USER.replace(/\W/g, '\\$&')})`, 'gi'), 'me at ');
     const domText = await page.evaluate(() => document.documentElement.textContent);
     const bodyText = await page.evaluate(() => document.body.textContent);
     const views = [
       ['the file as it is', html],
-      ['tags removed', untag(html, '')],
-      ['tags replaced by spaces', untag(html, ' ')],
-      ['character references decoded', decoded],
+      ['character references decoded', once],
       ['percent-encoding decoded', unpercent(html)],
+      ['character references and percent-encoding decoded twice', twice],
+      ['JavaScript and JSON escapes decoded', unoctal(unjs(html))],
+      ['CSS escapes decoded', uncss(html)],
+      ['every decoding at once, escapes as in JavaScript', asJs],
+      ['every decoding at once, escapes as in CSS', asCss],
+      ['tags removed', untag(html, '')],
+      ['decoded, tags removed', text],
+      ['decoded, tags removed, escapes as in CSS', untag(asCss, '')],
+      ['decoded, tags replaced by spaces', untag(asJs, ' ')],
       ['white space collapsed', html.replace(/\s+/g, ' ')],
-      ['white space dropped', squeeze(html)],
-      ['all of these together', all.replace(/\s+/g, ' ')],
-      ['all of these together, white space dropped', squeeze(all)],
+      ['white space and invisible characters dropped', squeeze(html)],
+      ['decoded, tags removed, white space and invisible characters dropped', squeeze(text)],
+      ['decoded, tags removed, all but ASCII dropped', ascii(untag(twice, ''))],
+      ['decoded, all but ASCII dropped', ascii(twice)],
+      ['decoded, mail comments "(...)" dropped', uncomment(text)],
+      ['decoded, string concatenation joined', unconcat(asJs), 'joined'],
+      ['decoded, a written-out "at" rewritten', respell(asJs)],
+      ['decoded, tags removed, a written-out "at" rewritten', respell(text)],
       ['document.body.textContent', bodyText],
-      ['document.body.textContent, white space dropped', squeeze(bodyText)],
+      ['document.body.textContent, white space and invisible characters dropped', squeeze(bodyText)],
       ['textContent of the whole document', domText],
     ];
-    const anyAt = new RegExp(`[a-z0-9._%+-]{1,64}@${MAIL_HOST.replace(/\W/g, '\\$&')}`, 'i');   // any address at the owner's domain
     const around = (s, i) => JSON.stringify(s.slice(Math.max(0, i - 30), i + 40));
     const found = []; const scheme = [];
-    for (const [label, s] of views) {
-      const at = s.toLowerCase().indexOf(address.toLowerCase());
-      const hit = at >= 0 ? at : s.search(anyAt);
-      if (hit >= 0) found.push(`${label}: ${around(s, hit)}`);
-      const sch = s.search(/mailto:/i);
+    for (const [label, s, kind] of views) {
+      // the first part of the address stands in the file once, in [data-u]: a second copy, in any spelling, is half of a second address
+      const n = occurrences(s, MAIL_USER);
+      if (n !== 1) found.push(`${label}: the part before the at sign occurs ${n} times, expected once, in [data-u]`);
+      // and nothing in the file has the shape of an address, at any domain
+      const shaped = [...s.matchAll(ADDRESS_SHAPED)].find((m) => m[0].length <= 100);
+      if (shaped) found.push(`${label}: ${around(s, shaped.index)}`);
+      // the scheme of mail links; the page's own script holds it in two pieces, so the reading that joins strings is left out
+      const sch = kind === 'joined' ? -1 : s.search(/mailto:/i);
       if (sch >= 0) scheme.push(`${label}: ${around(s, sch)}`);
     }
+    // not backwards and not in base64 either, in the file or inside what it embeds
+    const backwards = [...MAIL_USER].reverse().join('');
+    if ([html, asJs, asCss].some((s) => occurrences(s, backwards))) found.push('the part before the at sign is in the file backwards');
+    const cores = [MAIL_USER, MAIL_USER.toUpperCase()].flatMap(base64Cores);
+    if ([html, twice].some((s) => cores.some((c) => s.includes(c)))) found.push('the part before the at sign is in the file in base64');
     add('mail-no-mailto-in-file', scheme.length === 0, scheme.length ? scheme.join(' | ').slice(0, 400) : `${views.length} readings of the file`);
-    add('mail-not-harvestable', found.length === 0, found.length ? found.join(' | ').slice(0, 400) : `${views.length} readings of the file, none holds an address at ${MAIL_HOST}`);
+    add('mail-not-harvestable', found.length === 0, found.length ? `${found.length} finding(s): ${found.join(' | ').slice(0, 600)}`
+      : `${views.length} readings of the file: none holds an address, each holds the part before the at sign once`);
+
+    // the structured data as a JSON parser returns it: no property for an address, no value that holds one or a part of one
+    const ldFlaws = [];
+    for (const m of html.matchAll(/<script\b[^>]*type=["']?application\/ld\+json["']?[^>]*>([\s\S]*?)<\/script>/gi)) {
+      let data;
+      try { data = JSON.parse(m[1]); } catch (e) { ldFlaws.push('a JSON-LD block that is not valid JSON'); continue; }
+      const walk = (v, where) => {
+        if (typeof v === 'string') {
+          const t = tidy(v).toLowerCase();
+          if (t.includes(MAIL_USER.toLowerCase()) || t.includes('@') || /mailto/.test(t) || (t.includes(MAIL_HOST.toLowerCase()) && !/^https?:\/\//.test(t))) ldFlaws.push(`${where} holds ${JSON.stringify(v.slice(0, 60))}`);
+        } else if (Array.isArray(v)) v.forEach((x, i) => walk(x, `${where}[${i}]`));
+        else if (v && typeof v === 'object') {
+          for (const [k, x] of Object.entries(v)) {
+            if (/^(?:email|contactPoints?)$/i.test(k)) ldFlaws.push(`property "${where ? where + '.' : ''}${k}"`);
+            walk(x, where ? `${where}.${k}` : k);
+          }
+        }
+      };
+      walk(data, '');
+    }
+    add('mail-not-in-json-ld', ldFlaws.length === 0, ldFlaws.join('; ').slice(0, 300) || 'no email or contactPoint property, no value with a part of the address');
     await ctx.close();
 
     // on the page, without scripts and with them, on screen and in print
@@ -451,15 +550,16 @@ const norm = (s) => s.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replac
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
     const page = await ctx.newPage(); await page.goto(base);
     const total = await page.locator('a[href]').count();
-    let visible = 0; const weak = [];
+    let visible = 0; const weak = []; const seen = new Set();
     for (let i = 0; i < total + 2; i++) {
       await page.keyboard.press('Tab');
       const f = await page.evaluate(() => {
         const e = document.activeElement; if (!e || e === document.body) return null;
         const cs = getComputedStyle(e);
-        return { tag: e.tagName, text: (e.textContent || '').trim().slice(0, 30), outline: cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) >= 2, shadow: cs.boxShadow !== 'none' };
+        return { at: [...document.querySelectorAll('*')].indexOf(e), text: (e.textContent || '').trim().slice(0, 30), outline: cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) >= 2, shadow: cs.boxShadow !== 'none' };
       });
-      if (!f) continue;
+      if (!f || seen.has(f.at)) continue;   // the Tab key went round: this stop is counted already
+      seen.add(f.at);
       if (f.outline || f.shadow) visible++; else weak.push(f.text);
     }
     add('focus-visible', weak.length === 0 && visible >= total, `${visible} of ${total} focus stops show an outline${weak.length ? '; weak: ' + weak.join(', ') : ''}`);

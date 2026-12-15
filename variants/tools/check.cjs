@@ -78,7 +78,13 @@ const ALLOWED_LINKS = new Set([
   'https://github.com/StayPirate',
   'https://github.com/vulnwatch/sentinel',
   'https://github.com/vulnwatch/sentinel-aura',
+  'https://github.com/StayPirate/secbox',
+  'https://www.credly.com/badges/ac1af443-7234-426d-983b-642537c58651',
+  'https://www.credly.com/badges/d7cb9424-5395-4c30-81c9-15d90d4b497b',
   'https://gianlu.ca/static/MITM_Attack_with_Patching_Binaries_on_the_Fly_by_Adding_Shellcodes.pdf',
+  'https://gianlu.ca/static/OTR.odp',
+  'https://www.youtube.com/watch?v=mRxApokOMTo&t=180s',
+  'https://www.youtube.com/watch?v=eOXp0BwMpQQ',
   'https://boardgamegeek.com/collection/user/crazybyte',
 ]);
 

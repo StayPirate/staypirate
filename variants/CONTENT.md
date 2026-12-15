@@ -44,41 +44,58 @@ of the track width.
 | 1 | 21 | 15.0% | May 2015 – Jan 2017 | National Research Council, Ancona | Software Engineer | I built Django applications for sensor data collected on ENI's offshore platforms, and administered the servers of the Ancona office. |
 | 2 | 38 | 27.1% | Feb 2017 – Mar 2020 | Accenture, Prague | Forensic Investigator, Global Cyber Incident Response Team | I handled incidents inside Accenture's own environment end to end, and worked on forensics, threat hunting and red team operations. |
 | 3 | 9 | 6.4% | Apr 2020 – Dec 2020 | SUSE, Prague | Cybersecurity Design & Engineering | I worked on the security of SUSE's infrastructure and of its build and release systems. |
-| 4 | 72 | 51.4% | Jan 2021 – now | SUSE, Italy | Software Security Engineer, Linux Security Team | I triage, analyze and patch vulnerabilities before they ship, harden packaging and defaults, audit build pipelines, and act as product owner for a team of 8 developers building internal automation platforms. |
+| 4 | 72 | 51.4% | Jan 2021 – now | SUSE, Italy | Software Security Engineer, Linux Security Team | I triage, analyze and patch vulnerabilities before they ship, harden packaging and defaults, audit build pipelines, and act as product owner for a team of developers building internal automation platforms. |
 
 Short period labels, where space is tight: `2015 – 2017`, `2017 – 2020`, `2020`, `2021 – now`.
 
-## Now: Sentinel (draft)
+## Things I make (draft)
 
-> I'm building Sentinel, the SUSE Security Team's open-source platform for security-update management ([backend](https://github.com/vulnwatch/sentinel), [web UI](https://github.com/vulnwatch/sentinel-aura)). I conceived it and I'm building it alone with LLM coding agents, working spec-first inside an agent harness I designed. It's still in development, and in the coming months it will replace the team's current platforms.
+A dated list in the form of the credentials, newest first: the year a thing
+started and one sentence in the first person and the past tense. The closing
+line is a habit, not a dated thing, so it has no year and no links.
+
+- 2026 · I conceived Sentinel, an open-source platform for security-update management ([backend](https://github.com/vulnwatch/sentinel), [web UI](https://github.com/vulnwatch/sentinel-aura)), for the SUSE Security Team, and started building it alone with LLM coding agents, working spec-first inside an agent harness I designed.
+- 2021 · I wrote [secbox](https://github.com/StayPirate/secbox), an open-source containerized toolbox, to give the SUSE Security Team a ready-made setup for its daily work.
+- I've also sent fixes upstream to open-source projects I use: RedBeat, KeePassXC, rss2email and SUSE's osc-tiny.
+
+Sentinel is a row like the others. Nothing on the page says or implies that it
+is finished, in production or still in development: no "now", "currently",
+"still" or "soon". A sentence here says what a thing is, who it is for and how
+it began, so it stays true when nobody edits the page.
 
 ## Credentials (draft)
 
 Prose form:
 
-> I earned the GIAC Penetration Tester (GPEN) certification in 2018 and the GIAC Certified Incident Handler (GCIH) certification in 2019. I graduated in Computer Science (BSc) from the University of Camerino in 2015, with the thesis [MITM Attack with Patching Binaries on the Fly by Adding Shellcodes](https://gianlu.ca/static/MITM_Attack_with_Patching_Binaries_on_the_Fly_by_Adding_Shellcodes.pdf). That year I also received the CLUSIT "Innovating Information Security" thesis award, and in 2014 my team and I took second place at the IISFA Cybercop competition.
+> I earned the [GIAC Penetration Tester (GPEN)](https://www.credly.com/badges/d7cb9424-5395-4c30-81c9-15d90d4b497b) certification in 2018 and the [GIAC Certified Incident Handler (GCIH)](https://www.credly.com/badges/ac1af443-7234-426d-983b-642537c58651) certification in 2019. I graduated in Computer Science (BSc) from the University of Camerino in 2015, with the thesis [MITM Attack with Patching Binaries on the Fly by Adding Shellcodes](https://gianlu.ca/static/MITM_Attack_with_Patching_Binaries_on_the_Fly_by_Adding_Shellcodes.pdf). That year I also received the CLUSIT "Innovating Information Security" thesis award, and in 2014 my team and I took second place at the IISFA Cybercop competition.
 
 List form, same facts:
 
-- 2019 · GIAC Certified Incident Handler (GCIH)
-- 2018 · GIAC Penetration Tester (GPEN)
+- 2019 · [GIAC Certified Incident Handler (GCIH)](https://www.credly.com/badges/ac1af443-7234-426d-983b-642537c58651)
+- 2018 · [GIAC Penetration Tester (GPEN)](https://www.credly.com/badges/d7cb9424-5395-4c30-81c9-15d90d4b497b)
 - 2015 · BSc in Computer Science, University of Camerino. Thesis: [MITM Attack with Patching Binaries on the Fly by Adding Shellcodes](https://gianlu.ca/static/MITM_Attack_with_Patching_Binaries_on_the_Fly_by_Adding_Shellcodes.pdf)
 - 2015 · CLUSIT "Innovating Information Security" thesis award
 - 2014 · Second place with my team at the IISFA Cybercop competition
+
+Each certification links to its badge on Credly, with the name of the
+certification as the link text and no word about validity.
 
 ## Community and talks (draft)
 
 Prose form:
 
-> I founded CameLUG, the Camerino Linux User Group, in 2013 and HackLab Ancona in 2016, and I've been a member and speaker at GLM, the Macerata Linux User Group, since 2012. I've given talks on Tor hidden services at the University of Camerino (May 2014), OTR messaging at ITIS "A. Merloni" (Oct 2014), Bitcoin internals at the University of Macerata (Apr 2016) and my thesis research at the University of Macerata for the European Cyber Security Month (Dec 2016).
+> I founded HackLab Ancona in 2016 and CameLUG, the Camerino Linux User Group, in 2013. I joined GLM, the Macerata Linux User Group, in 2012 and gave talks there. I've given talks on Tor hidden services at the University of Camerino (May 2014; [TV report](https://www.youtube.com/watch?v=eOXp0BwMpQQ)), OTR messaging at ITIS "A. Merloni" (Oct 2014; [slides](https://gianlu.ca/static/OTR.odp), [video](https://www.youtube.com/watch?v=mRxApokOMTo&t=180s)), Bitcoin internals at the University of Macerata (Apr 2016) and my thesis research at the University of Macerata for the European Cyber Security Month (Dec 2016).
 
 List form, same facts:
 
-- I founded HackLab Ancona in 2016 and CameLUG, the Camerino Linux User Group, in 2013. I've been a member and speaker at GLM, the Macerata Linux User Group, since 2012.
+- I founded HackLab Ancona in 2016 and CameLUG, the Camerino Linux User Group, in 2013. I joined GLM, the Macerata Linux User Group, in 2012 and gave talks there.
 - Dec 2016 · My thesis research, University of Macerata (European Cyber Security Month)
 - Apr 2016 · Bitcoin internals, University of Macerata
-- Oct 2014 · OTR messaging, ITIS "A. Merloni"
-- May 2014 · Tor hidden services, University of Camerino
+- Oct 2014 · OTR messaging, ITIS "A. Merloni" ([slides](https://gianlu.ca/static/OTR.odp), [video](https://www.youtube.com/watch?v=mRxApokOMTo&t=180s))
+- May 2014 · Tor hidden services, University of Camerino ([TV report](https://www.youtube.com/watch?v=eOXp0BwMpQQ))
+
+The link of the Tor talk leads to a regional TV news report about the talk, not
+to a recording of it, and its text says so.
 
 ## Off duty (as corrected by Gianluca, wording still draft)
 
@@ -117,8 +134,18 @@ The link texts may also be the bare addresses: `linkedin.com/in/gianlucagabriell
 - `https://github.com/StayPirate`
 - `https://github.com/vulnwatch/sentinel`
 - `https://github.com/vulnwatch/sentinel-aura`
+- `https://github.com/StayPirate/secbox`
+- `https://www.credly.com/badges/ac1af443-7234-426d-983b-642537c58651`
+- `https://www.credly.com/badges/d7cb9424-5395-4c30-81c9-15d90d4b497b`
 - `https://gianlu.ca/static/MITM_Attack_with_Patching_Binaries_on_the_Fly_by_Adding_Shellcodes.pdf`
+- `https://gianlu.ca/static/OTR.odp`
+- `https://www.youtube.com/watch?v=mRxApokOMTo&t=180s`
+- `https://www.youtube.com/watch?v=eOXp0BwMpQQ`
 - `https://boardgamegeek.com/collection/user/crazybyte`
+
+Two of them are files of the old site and must be kept at cutover, at the same
+addresses: `static/MITM_Attack_with_Patching_Binaries_on_the_Fly_by_Adding_Shellcodes.pdf`
+and, next to it, `static/OTR.odp`.
 
 ## Never on the page
 

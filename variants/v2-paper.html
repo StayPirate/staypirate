@@ -363,7 +363,6 @@ h1 {
 .lower { margin-top: 2.25rem }
 .block + .block, .col + .col { margin-top: 1.9rem }
 .block p, .cv li { text-wrap: pretty }
-.now p { font-size: 1.0625rem; line-height: 1.5 }
 .off p { text-wrap: balance }
 
 .cv li {
@@ -373,11 +372,13 @@ h1 {
   align-items: baseline;
   font-size: 1.0625rem;
   line-height: 1.45;
+  overflow-wrap: break-word;                  /* a name kept together may still break when a reader's large text leaves it no room */
 }
 .cv li + li { margin-top: 0.4rem }
 .cv .when { white-space: nowrap }
 .cv .note { grid-column: 1 / -1 }
 .talks .note { margin-bottom: 0.3rem }
+.made .note { margin-top: 0.3rem }   /* the closing line, set a little apart from the dated rows */
 
 /* ---------- contact ---------- */
 
@@ -521,10 +522,11 @@ footer a { overflow-wrap: anywhere; padding: 0.22em 0 }
     column-gap: 3.75rem;
   }
   .col { display: flex; flex-direction: column; justify-content: space-between }   /* both columns end on one line */
-  .col + .col { margin-top: 0 }
+  .col + .col { margin-top: 0; order: -1 }   /* second in the file and on a phone, under the photo here */
   .block + .block { margin-top: 1.5rem }
-  .now p { font-size: 1.125rem }
-  .cv li { grid-template-columns: 5.25rem minmax(0, 1fr); column-gap: 0; font-size: 1rem; line-height: 1.45 }
+  .off p { font-size: 1rem; line-height: 1.45 }
+  /* here the lists share one date column; any wider and the longest talk takes a third line in the narrow column */
+  .cv li { grid-template-columns: 4.25rem minmax(0, 1fr); column-gap: 0; font-size: 1rem; line-height: 1.45 }
   .cv li + li { margin-top: 0.25rem }
   .talks .note { margin-bottom: 0.35rem }
 
@@ -597,7 +599,7 @@ footer a { overflow-wrap: anywhere; padding: 0.22em 0 }
 
 @media print {
   @page { size: A4; margin: 12mm 14mm }
-  :root { --label: 7.6px; --gutter: 0px; --paper: #fff; --rule: #bbb }
+  :root { --label: 7px; --gutter: 0px; --paper: #fff; --rule: #bbb }
   html { font-size: 9.4px; background: #fff }
   body { background: #fff }
   .page { padding: 0; max-width: 70rem }
@@ -605,17 +607,20 @@ footer a { overflow-wrap: anywhere; padding: 0.22em 0 }
   .span, .periods li:last-child::after { animation: none }
   .periods li, .block, .cv li, footer { break-inside: avoid }
   a { text-decoration: none }
-  /* the addresses behind the links, set once as a small table instead of breaking up the text */
+  /* the addresses behind the links, set once as a small table instead of breaking up the text,
+     in two columns so that the sheet stays one page */
   footer::after {
-    content: "LinkedIn: linkedin.com/in/gianlucagabrielli\A GitHub: github.com/StayPirate\A Sentinel backend: github.com/vulnwatch/sentinel\A Sentinel web UI: github.com/vulnwatch/sentinel-aura\A Thesis: gianlu.ca/static/MITM_Attack_with_Patching_Binaries_on_the_Fly_by_Adding_Shellcodes.pdf\A Board game collection: boardgamegeek.com/collection/user/crazybyte";
-    grid-column: 2;
+    content: "LinkedIn: linkedin.com/in/gianlucagabrielli\A GitHub: github.com/StayPirate\A Sentinel backend: github.com/vulnwatch/sentinel\A Sentinel web UI: github.com/vulnwatch/sentinel-aura\A secbox: github.com/StayPirate/secbox\A GCIH: www.credly.com/badges/ac1af443-7234-426d-983b-642537c58651\A GPEN: www.credly.com/badges/d7cb9424-5395-4c30-81c9-15d90d4b497b\A Thesis: gianlu.ca/static/MITM_Attack_with_Patching_Binaries_on_the_Fly_by_Adding_Shellcodes.pdf\A OTR talk, slides: gianlu.ca/static/OTR.odp\A OTR talk, video: www.youtube.com/watch?v=mRxApokOMTo&t=180s\A Tor talk, TV report: www.youtube.com/watch?v=eOXp0BwMpQQ\A Board game collection: boardgamegeek.com/collection/user/crazybyte";
+    grid-column: 1 / -1;
+    columns: 2;
+    column-gap: 3.75rem;
     margin-top: 0.5rem;
     white-space: pre-line;
     font-family: var(--mono);
     font-size: var(--label);
     line-height: 1.55;
     color: var(--muted);
-    overflow-wrap: anywhere;
+    word-break: break-all;
   }
 }
 </style>
@@ -795,43 +800,57 @@ footer a { overflow-wrap: anywhere; padding: 0.22em 0 }
             <h3>SUSE, Italy</h3>
             <p class="what">Software Security Engineer, <span class="line">Linux Security Team</span></p>
           </div>
-          <p class="said">I triage, analyze and patch vulnerabilities before they ship, harden packaging and defaults, audit build pipelines, and act as product owner for a team of 8 developers building internal automation platforms.</p>
+          <p class="said">I triage, analyze and patch vulnerabilities before they ship, harden packaging and defaults, audit build pipelines, and act as product owner for a team of developers building internal automation platforms.</p>
         </li>
       </ol>
     </div>
   </section>
 
+  <!--
+    THINGS I MAKE. To add a thing, copy a dated row and put it in its place,
+    newest first: the year it started and one sentence in the past tense,
+    with no status and no forecast, so that it stays true when nobody edits
+    this file. The closing line without a year stays last. A new link also
+    goes into the list of addresses in the print style sheet, into
+    ALLOWED_LINKS in tools/check.cjs and into CONTENT.md. After adding a row,
+    check in the print preview that the page still fits on one A4 sheet: it
+    has little height to spare.
+  -->
   <div class="lower">
     <div class="col">
-      <section class="block now" aria-labelledby="h-now">
-        <h2 id="h-now">Now</h2>
-        <p>I’m building Sentinel, the SUSE Security Team’s open-source platform for <span class="nb">security-update</span> management (<a href="https://github.com/vulnwatch/sentinel">backend</a>, <a href="https://github.com/vulnwatch/sentinel-aura">web&nbsp;UI</a>). <span class="nb">I conceived</span> it and I’m building it alone with LLM coding agents, working spec-first inside an agent harness <span class="nb">I designed.</span> It’s still in development, and in the coming months it will replace the team’s current platforms.</p>
+      <section class="block" aria-labelledby="h-made">
+        <h2 id="h-made">Things I make</h2>
+        <ul class="cv made">
+          <li><span class="when">2026</span><span>I conceived Sentinel, an open-source platform for security-update management (<a href="https://github.com/vulnwatch/sentinel">backend</a>,&nbsp;<a href="https://github.com/vulnwatch/sentinel-aura">web&nbsp;UI</a>), for the SUSE Security Team, and started building it alone with LLM coding agents, working spec-first inside an agent harness I designed.</span></li>
+          <li><span class="when">2021</span><span>I wrote <a href="https://github.com/StayPirate/secbox">secbox</a>, an open-source containerized toolbox, to give the SUSE Security Team a ready-made setup for its daily work.</span></li>
+          <li><span class="note">I’ve also sent fixes upstream to open-source projects I use: RedBeat, KeePassXC, rss2email and <span class="nb">SUSE’s osc-tiny.</span></span></li>
+        </ul>
       </section>
-      <section class="block now off" aria-labelledby="h-off">
-        <h2 id="h-off">Off duty</h2>
-        <p>Off duty you’ll find me 3D printing, repairing things at my workbench, or playing board games from <a href="https://boardgamegeek.com/collection/user/crazybyte">my collection</a>.</p>
-      </section>
-    </div>
-    <div class="col">
       <section class="block" aria-labelledby="h-cred">
         <h2 id="h-cred">Credentials</h2>
         <ul class="cv">
-          <li><span class="when">2019</span><span>GIAC Certified Incident Handler (GCIH)</span></li>
-          <li><span class="when">2018</span><span>GIAC Penetration Tester (GPEN)</span></li>
+          <li><span class="when">2019</span><span><a href="https://www.credly.com/badges/ac1af443-7234-426d-983b-642537c58651">GIAC Certified Incident Handler (GCIH)</a></span></li>
+          <li><span class="when">2018</span><span><a href="https://www.credly.com/badges/d7cb9424-5395-4c30-81c9-15d90d4b497b">GIAC Penetration Tester (GPEN)</a></span></li>
           <li><span class="when">2015</span><span>BSc in Computer Science, University of Camerino. Thesis: <a href="https://gianlu.ca/static/MITM_Attack_with_Patching_Binaries_on_the_Fly_by_Adding_Shellcodes.pdf">MITM Attack with Patching Binaries on the Fly by Adding Shellcodes</a></span></li>
           <li><span class="when">2015</span><span>CLUSIT “Innovating Information Security” thesis award</span></li>
           <li><span class="when">2014</span><span>Second place with my team at the IISFA Cybercop competition</span></li>
         </ul>
       </section>
+    </div>
+    <div class="col">
       <section class="block" aria-labelledby="h-comm">
         <h2 id="h-comm">Community and talks</h2>
         <ul class="cv talks">
-          <li><span class="note">I founded HackLab Ancona in 2016 and CameLUG, the Camerino Linux User Group, in 2013. I’ve been a member and speaker at GLM, the Macerata Linux User Group, since 2012.</span></li>
+          <li><span class="note">I founded HackLab Ancona in 2016 and CameLUG, the Camerino Linux User Group, in 2013. I joined GLM, the Macerata Linux User Group, in 2012 and gave talks there.</span></li>
           <li><span class="when">Dec 2016</span><span>My thesis research, University of Macerata (European Cyber Security Month)</span></li>
           <li><span class="when">Apr 2016</span><span>Bitcoin internals, University of Macerata</span></li>
-          <li><span class="when">Oct 2014</span><span>OTR messaging, ITIS “A. Merloni”</span></li>
-          <li><span class="when">May 2014</span><span>Tor hidden services, University of Camerino</span></li>
+          <li><span class="when">Oct 2014</span><span>OTR messaging, ITIS “A.&nbsp;Merloni” (<a href="https://gianlu.ca/static/OTR.odp">slides</a>, <a href="https://www.youtube.com/watch?v=mRxApokOMTo&amp;t=180s">video</a>)</span></li>
+          <li><span class="when">May 2014</span><span>Tor hidden services, University of Camerino (<a href="https://www.youtube.com/watch?v=eOXp0BwMpQQ">TV report</a>)</span></li>
         </ul>
+      </section>
+      <section class="block off" aria-labelledby="h-off">
+        <h2 id="h-off">Off duty</h2>
+        <p>Off duty you’ll find me 3D printing, repairing things at my workbench, or playing board games from <a href="https://boardgamegeek.com/collection/user/crazybyte">my collection</a>.</p>
       </section>
     </div>
   </div>

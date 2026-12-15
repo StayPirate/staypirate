@@ -4,7 +4,9 @@ Five complete, self-contained candidates for the new gianlu.ca. Gianluca chose
 **`v2-paper.html`**; it carries his corrections to the text and is the one being
 finished. The other four keep the earlier text, the earlier contact address
 included, and stay only for comparison: `check.cjs` follows the chosen page and
-no longer passes on them. This folder is removed at cutover.
+no longer passes on them. This folder is removed at cutover. Two files of the
+old site are kept then, because the chosen page links to them: the thesis PDF
+and `OTR.odp`, both in `static/`.
 
 | File | Direction |
 | --- | --- |
@@ -36,6 +38,10 @@ with the matching file from `assets/fonts/` and `{{photo}}` with
 - `CONTENT.md` is the copy deck: the words every variant uses. The intro is
   Gianluca's own text. Everything marked draft there still needs his
   confirmation.
+- A link added to the chosen page also goes into the list of addresses in its
+  print style sheet, into `ALLOWED_LINKS` in `tools/check.cjs` and into the
+  allowed links of `CONTENT.md`: the checker fails on a link it does not know.
+  The comment above "Things I make" in the source says how to add a row there.
 - `assets/photo-standin.jpg` is a crop of the portrait from the old site. It
   stands in until a current photo is supplied.
 - `assets/fonts/` holds WOFF2 files subsetted to Basic Latin plus a few

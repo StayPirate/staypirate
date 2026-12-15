@@ -253,8 +253,8 @@ h1 {
   border-width: 1px 1px 0 0;
   transform: rotate(45deg);
 }
-.bracket span { padding: 0 0.5em }
-.bracket span::before { content: counter(period) }
+.bracket span { padding: 0 0.5em }           /* the number of the period, written in the markup: Safari isolates counters
+                                              inside a container, so counter(period) would read 0 there */
 /* a bracket too short for its number carries it underneath */
 @container bracket (max-width: 2.25rem) {
   .bracket span {
@@ -486,9 +486,10 @@ footer p { font-size: 1.125rem; text-wrap: balance }
         1. give the entry that was last its length in months, --n (Jan 2021 to
            Dec 2026: --n:72), and its closing date.
         2. copy an entry to the end, set --a to its start month (Jan 2027 =
-           140), leave --n out and change its text. The last entry runs to the
-           end of the track and takes the accent colour and the arrow. Then
-           look at the page at a few widths and at the print preview.
+           140), leave --n out, write its number in its bracket and change
+           its text. The last entry runs to the end of the track and takes
+           the accent colour and the arrow. Then look at the page at a few
+           widths and at the print preview.
 
       After any edit of a script, even of a space, its hash in the
       Content-Security-Policy at the top of the file must be renewed:
@@ -533,28 +534,28 @@ footer p { font-size: 1.125rem; text-wrap: balance }
     </script>
     <ol class="periods">
       <li style="--a:0;--n:21">
-        <span class="bracket" aria-hidden="true"><span></span></span>
+        <span class="bracket" aria-hidden="true"><span>1</span></span>
         <p class="when">May 2015 – Jan 2017</p>
         <h3>National Research Council, Ancona</h3>
         <p class="what">Software Engineer</p>
         <p class="said">I built web applications for sensor data collected on ENI’s offshore platforms, and administered the servers of the Ancona office.</p>
       </li>
       <li style="--a:21;--n:38">
-        <span class="bracket" aria-hidden="true"><span></span></span>
+        <span class="bracket" aria-hidden="true"><span>2</span></span>
         <p class="when">Feb 2017 – Mar 2020</p>
         <h3>Accenture, Prague</h3>
         <p class="what">Forensic Investigator, Global Cyber Incident Response Team</p>
         <p class="said">I handled incidents inside Accenture’s own environment end to end, and worked on forensics, threat hunting and red team operations.</p>
       </li>
       <li style="--a:59;--n:9">
-        <span class="bracket" aria-hidden="true"><span></span></span>
+        <span class="bracket" aria-hidden="true"><span>3</span></span>
         <p class="when">Apr 2020 – Dec 2020</p>
         <h3>SUSE, Prague</h3>
         <p class="what">Cybersecurity Design <span class="nb">&amp; Engineering</span></p>
         <p class="said">I worked on the security of SUSE’s infrastructure and of its build and release systems.</p>
       </li>
       <li style="--a:68">
-        <span class="bracket" aria-hidden="true"><span></span></span>
+        <span class="bracket" aria-hidden="true"><span>4</span></span>
         <p class="when">Jan 2021 – now</p>
         <h3>SUSE, Italy</h3>
         <p class="what">Senior Security Engineer, <span class="line">SUSE Security Team</span></p>

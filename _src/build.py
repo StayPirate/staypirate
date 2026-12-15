@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Build the page: write ../index.html from the index.html beside this script, fonts and photo embedded.
+"""Build the page: write ../index.html from the index.html beside this script, fonts, photo and audio embedded.
 
   {{font:NAME}}  ->  data:font/woff2;base64,...   from fonts/NAME.woff2
   {{photo}}      ->  data:image/jpeg;base64,...   from photo.jpg
+  {{audio}}      ->  data:audio/mpeg;base64,...   from name.mp3
 
 Standard library only. Usage: python3 _src/build.py
 The build fails if a placeholder is left, if the page is over 300 KB, or if
@@ -28,6 +29,7 @@ def data_uri(path, mime):
 html = SOURCE.read_text(encoding="utf-8")
 html = re.sub(r"\{\{font:(.+?)\}\}", lambda m: data_uri(ROOT / "fonts" / f"{m[1]}.woff2", "font/woff2"), html)
 html = html.replace("{{photo}}", data_uri(ROOT / "photo.jpg", "image/jpeg"))
+html = html.replace("{{audio}}", data_uri(ROOT / "name.mp3", "audio/mpeg"))
 PAGE.write_text(html, encoding="utf-8", newline="\n")   # always LF, as the browser reads a script when it hashes it
 size = PAGE.stat().st_size
 print(f"{PAGE.name}  {size / 1024:.1f} KB of {BUDGET // 1024} KB")

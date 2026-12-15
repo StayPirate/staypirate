@@ -72,8 +72,8 @@ certification as the link text and no word about validity.
 ## Community and talks (draft)
 
 - I founded HackLab Ancona in 2016 and CameLUG, the Camerino Linux User Group, in 2013. I joined GLM, the Macerata Linux User Group, in 2012 and gave talks there. The talks I recorded at these groups are on [YouTube](https://www.youtube.com/channel/UCpw3UDtSzMLXupy-X76k0nA).
-- Dec 2016 · "Intercept Inject Infect", my thesis research, University of Macerata
-- Apr 2016 · Bitcoin internals, University of Macerata
+- Dec 2016 · "Intercept Inject Infect", my thesis research, University of Macerata ([flyer](https://gianlu.ca/static/European_Cyber_Security_Month.pdf), [video from GLM](https://www.youtube.com/watch?v=J1B863Mn1UE))
+- Apr 2016 · Bitcoin internals, University of Macerata ([flyer](https://gianlu.ca/static/Cryptocurrency.pdf))
 - Dec 2014 · How to write a shellcode and run it ([video](https://www.youtube.com/watch?v=eYSVnoTA-B0))
 - Oct 2014 · OTR messaging, Linux Day at ITIS "A. Merloni", Fabriano ([slides](https://gianlu.ca/static/OTR.odp), [video](https://www.youtube.com/watch?v=mRxApokOMTo&t=178s))
 - May 2014 · Tor hidden services, University of Camerino ([recording](https://www.youtube.com/watch?v=tTU45_wyReA), [TV report](https://www.youtube.com/watch?v=eOXp0BwMpQQ))
@@ -111,14 +111,20 @@ the sentence above and nothing else.
 The links of the page are the links written in this file, each once, plus the
 link that opens the mail program, which the page's script makes in the browser.
 
-Two of them are files of the old site and must be kept at cutover, at the same
+Four of them are files of the old site and must be kept at cutover, at the same
 addresses: `static/MITM_Attack_with_Patching_Binaries_on_the_Fly_by_Adding_Shellcodes.pdf`
-and, next to it, `static/OTR.odp`.
+and, next to it, `static/OTR.odp` and the two flyers,
+`static/European_Cyber_Security_Month.pdf` and `static/Cryptocurrency.pdf`.
+
+The video linked from the December 2016 row is the same talk given earlier at
+GLM (published in May 2015), not a recording of the Macerata conference: its
+link text says so.
 
 On paper a link cannot be followed, so the print style sheet lists the
 addresses once, under the contact sentence, each after a label: LinkedIn;
 GitHub; Sentinel backend; Sentinel web UI; OpenCode plugin; secbox; GCIH;
-GPEN; Thesis; YouTube channel; Shellcode talk, video; OTR talk, slides; OTR
+GPEN; Thesis; YouTube channel; Thesis talk, flyer; Thesis talk, video from
+GLM; Bitcoin talk, flyer; Shellcode talk, video; OTR talk, slides; OTR
 talk, video; Tor talk, recording; Tor talk, TV report; Tor and deep web talk,
 video; Board games.
 

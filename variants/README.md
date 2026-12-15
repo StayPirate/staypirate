@@ -8,7 +8,8 @@ variants (`v1`, `v3`, `v4`, `v5`, built and in `src/`), `index.html`, the local
 test page `v2-paper-test5` with its `.gitignore`, and the fonts the page does
 not embed. To keep: the page and its source, `build.py`, `tools/check.cjs`,
 `CONTENT.md`, this file, the photo and four fonts in `assets/`, and the two
-files in `static/` the page links to (the thesis PDF and `OTR.odp`). The paths
+files in `static/` the page links to (the thesis PDF, `OTR.odp` and the two
+talk flyers). The paths
 are constants at the top of `build.py` and `tools/check.cjs`.
 
 ## Edit and build

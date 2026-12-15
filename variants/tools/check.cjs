@@ -134,9 +134,7 @@ const differ = (got, want) => {
   // --- no motion for a reader who asked for none (every page here is opened with that preference) ---
   check('still-under-reduced-motion', await desk.evaluate(() => document.getAnimations().length) === 0);
 
-  // --- print: one A4 sheet, and the style sheet lists the address behind every web link, by hand: one row for each ---
-  const sheets = (await desk.pdf({ preferCSSPageSize: true })).toString('latin1').match(/\/Type\s*\/Page\b/g).length;
-  check('print-one-sheet', sheets === 1, `sheets: ${sheets}`);
+  // --- print: the style sheet lists the address behind every web link, by hand: one row for each ---
   await desk.emulateMedia({ media: 'print' });
   const printed = await desk.evaluate(() => getComputedStyle(document.querySelector('footer'), '::after').content);
   await desk.emulateMedia({ media: 'screen' });

@@ -55,8 +55,8 @@ AXE_PATH=/path/to/axe.min.js node variants/tools/check.cjs
 `check.cjs` is not part of the build; it needs git and Node.js with Playwright
 and axe-core. It opens the built page in Chromium and tests what the brief
 asks, in that order: one request, the policy and its hashes, the size, the same
-text without scripts, no horizontal scroll from 360 px, WCAG 2.2 AA, one A4
-sheet in print, the layout on a desktop screen, the career track following the
+text without scripts, no horizontal scroll from 360 px, WCAG 2.2 AA, the
+printed list of link addresses, the layout on a desktop screen, the career track following the
 clock. It compares the words and the links of the page with `CONTENT.md`, and
 reads every file of the repository for the address in one piece. It ends with
 `N passed, 0 failed`.

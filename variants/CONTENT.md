@@ -39,7 +39,7 @@ every link.
 | 1 | May 2015 – Jan 2017 | National Research Council, Ancona | Software Engineer | I built Django applications for sensor data collected on ENI's offshore platforms, and administered the servers of the Ancona office. |
 | 2 | Feb 2017 – Mar 2020 | Accenture, Prague | Forensic Investigator, Global Cyber Incident Response Team | I handled incidents inside Accenture's own environment end to end, and worked on forensics, threat hunting and red team operations. |
 | 3 | Apr 2020 – Dec 2020 | SUSE, Prague | Cybersecurity Design & Engineering | I worked on the security of SUSE's infrastructure and of its build and release systems. |
-| 4 | Jan 2021 – now | SUSE, Italy | Software Security Engineer, Linux Security Team | I triage, analyze and patch vulnerabilities before they ship, harden packaging and defaults, audit build pipelines, and act as product owner for a team of developers building internal automation platforms. |
+| 4 | Jan 2021 – now | SUSE, Italy | Software Security Engineer, SUSE Security Team | I triage, analyze and patch vulnerabilities before they ship, harden packaging and defaults, audit build pipelines, and act as product owner for a team of developers building internal automation platforms. |
 
 ## Things I make (draft)
 
@@ -48,6 +48,7 @@ started and one sentence in the first person and the past tense. The closing
 line is a habit, not a dated thing, so it has no year and no links.
 
 - 2026 · I conceived Sentinel, an open-source platform for security-update management ([backend](https://github.com/vulnwatch/sentinel), [web UI](https://github.com/vulnwatch/sentinel-aura)), for the SUSE Security Team, and started building it alone with LLM coding agents, working spec-first inside an agent harness I designed.
+- 2026 · I wrote [opencode-total-session-cost](https://www.npmjs.com/package/opencode-total-session-cost), a plugin for the OpenCode coding agent that shows the full cost of a session, sub-agents and background tasks included.
 - 2021 · I wrote [secbox](https://github.com/StayPirate/secbox), an open-source containerized toolbox, to give the SUSE Security Team a ready-made setup for its daily work.
 - I've also sent fixes upstream to open-source projects I use: RedBeat, KeePassXC, rss2email and SUSE's osc-tiny.
 
@@ -60,23 +61,28 @@ it began, so it stays true when nobody edits the page.
 
 - 2019 · [GIAC Certified Incident Handler (GCIH)](https://www.credly.com/badges/ac1af443-7234-426d-983b-642537c58651)
 - 2018 · [GIAC Penetration Tester (GPEN)](https://www.credly.com/badges/d7cb9424-5395-4c30-81c9-15d90d4b497b)
-- 2015 · BSc in Computer Science, University of Camerino. Thesis: [MITM Attack with Patching Binaries on the Fly by Adding Shellcodes](https://gianlu.ca/static/MITM_Attack_with_Patching_Binaries_on_the_Fly_by_Adding_Shellcodes.pdf)
+- 2015 · BSc in Computer Science, University of Camerino. Thesis: [MITM Attack with Patching Binaries on the Fly by Adding Shellcodes](https://gianlu.ca/static/MITM_Attack_with_Patching_Binaries_on_the_Fly_by_Adding_Shellcodes.pdf) (in Italian)
 - 2015 · CLUSIT "Innovating Information Security" thesis award
-- 2014 · Second place with my team at the IISFA Cybercop competition
+- 2014 · Second place with my team at the IISFA Cybercop competition, Genoa
 
 Each certification links to its badge on Credly, with the name of the
 certification as the link text and no word about validity.
 
 ## Community and talks (draft)
 
-- I founded HackLab Ancona in 2016 and CameLUG, the Camerino Linux User Group, in 2013. I joined GLM, the Macerata Linux User Group, in 2012 and gave talks there.
-- Dec 2016 · My thesis research, University of Macerata (European Cyber Security Month)
+- I founded HackLab Ancona in 2016 and CameLUG, the Camerino Linux User Group, in 2013. I joined GLM, the Macerata Linux User Group, in 2012 and gave talks there. From 2013 to 2017 I organized evenings of talks, recorded them and shared them on [my YouTube channel](https://www.youtube.com/channel/UCpw3UDtSzMLXupy-X76k0nA): over 170 hours of video.
+- Dec 2016 · "Intercept Inject Infect", my thesis research, University of Macerata
 - Apr 2016 · Bitcoin internals, University of Macerata
-- Oct 2014 · OTR messaging, ITIS "A. Merloni" ([slides](https://gianlu.ca/static/OTR.odp), [video](https://www.youtube.com/watch?v=mRxApokOMTo&t=180s))
-- May 2014 · Tor hidden services, University of Camerino ([TV report](https://www.youtube.com/watch?v=eOXp0BwMpQQ))
+- Dec 2014 · How to write a shellcode and run it ([video](https://www.youtube.com/watch?v=eYSVnoTA-B0))
+- Oct 2014 · OTR messaging, Linux Day at ITIS "A. Merloni", Fabriano ([slides](https://gianlu.ca/static/OTR.odp), [video](https://www.youtube.com/watch?v=mRxApokOMTo&t=178s))
+- May 2014 · Tor hidden services, University of Camerino ([recording](https://www.youtube.com/watch?v=tTU45_wyReA), [TV report](https://www.youtube.com/watch?v=eOXp0BwMpQQ))
+- Jan 2014 · How Tor works and what the deep web is, CameLUG, University of Camerino ([video](https://www.youtube.com/watch?v=uU2NoCGQBHc))
 
-The link of the Tor talk leads to a regional TV news report about the talk, not
-to a recording of it, and its text says so.
+A talk is dated by the month it was given. For the two rows of January and
+December 2014 only the month the recording was published is known, a few days
+after the evening for the talks whose day is known: the owner confirms or
+corrects them. The May 2014 talk has two links, its recording and a regional TV
+news report about it, and each link text says which it is.
 
 ## Off duty (as corrected by Gianluca, wording still draft)
 
@@ -108,8 +114,10 @@ and, next to it, `static/OTR.odp`.
 
 On paper a link cannot be followed, so the print style sheet lists the
 addresses once, under the contact sentence, each after a label: LinkedIn;
-GitHub; Sentinel backend; Sentinel web UI; secbox; GCIH; GPEN; Thesis; OTR
-talk, slides; OTR talk, video; Tor talk, TV report; Board game collection.
+GitHub; Sentinel backend; Sentinel web UI; OpenCode plugin; secbox; GCIH;
+GPEN; Thesis; YouTube channel; Shellcode talk, video; OTR talk, slides; OTR
+talk, video; Tor talk, recording; Tor talk, TV report; Tor and deep web talk,
+video; Board game collection.
 
 ## Never on the page
 

@@ -406,7 +406,7 @@ footer p { font-size: 1.125rem; text-wrap: balance }
 
 @media print {
   @page { size: A4; margin: 12mm 14mm }
-  :root { --label: 7px; --paper: #fff; --rule: #bbb }
+  :root { --label: 7.6px; --paper: #fff; --rule: #bbb }
   html { font-size: 9.4px }
   body { padding: 0 }
   .portrait img { filter: grayscale(0.2) }
@@ -415,7 +415,7 @@ footer p { font-size: 1.125rem; text-wrap: balance }
   /* the addresses behind the links, set once as a small table instead of breaking up the text,
      in two columns to save paper */
   footer::after {
-    content: "LinkedIn: linkedin.com/in/gianlucagabrielli\A GitHub: github.com/StayPirate\A Sentinel backend: github.com/vulnwatch/sentinel\A Sentinel web UI: github.com/vulnwatch/sentinel-aura\A secbox: github.com/StayPirate/secbox\A GCIH: www.credly.com/badges/ac1af443-7234-426d-983b-642537c58651\A GPEN: www.credly.com/badges/d7cb9424-5395-4c30-81c9-15d90d4b497b\A Thesis: gianlu.ca/static/MITM_Attack_with_Patching_Binaries_on_the_Fly_by_Adding_Shellcodes.pdf\A OTR talk, slides: gianlu.ca/static/OTR.odp\A OTR talk, video: www.youtube.com/watch?v=mRxApokOMTo&t=180s\A Tor talk, TV report: www.youtube.com/watch?v=eOXp0BwMpQQ\A Board game collection: boardgamegeek.com/collection/user/crazybyte";
+    content: "LinkedIn: linkedin.com/in/gianlucagabrielli\A GitHub: github.com/StayPirate\A Sentinel backend: github.com/vulnwatch/sentinel\A Sentinel web UI: github.com/vulnwatch/sentinel-aura\A OpenCode plugin: www.npmjs.com/package/opencode-total-session-cost\A secbox: github.com/StayPirate/secbox\A GCIH: www.credly.com/badges/ac1af443-7234-426d-983b-642537c58651\A GPEN: www.credly.com/badges/d7cb9424-5395-4c30-81c9-15d90d4b497b\A Thesis: gianlu.ca/static/MITM_Attack_with_Patching_Binaries_on_the_Fly_by_Adding_Shellcodes.pdf\A YouTube channel: www.youtube.com/channel/UCpw3UDtSzMLXupy-X76k0nA\A Shellcode talk, video: www.youtube.com/watch?v=eYSVnoTA-B0\A OTR talk, slides: gianlu.ca/static/OTR.odp\A OTR talk, video: www.youtube.com/watch?v=mRxApokOMTo&t=178s\A Tor talk, recording: www.youtube.com/watch?v=tTU45_wyReA\A Tor talk, TV report: www.youtube.com/watch?v=eOXp0BwMpQQ\A Tor and deep web talk, video: www.youtube.com/watch?v=uU2NoCGQBHc\A Board game collection: boardgamegeek.com/collection/user/crazybyte";
     grid-column: 1 / -1;
     columns: 2;
     column-gap: 3.75rem;
@@ -559,7 +559,7 @@ footer p { font-size: 1.125rem; text-wrap: balance }
         <span class="bracket" aria-hidden="true"><span></span></span>
         <p class="when">Jan 2021 – now</p>
         <h3>SUSE, Italy</h3>
-        <p class="what">Software Security Engineer, <span class="line">Linux Security Team</span></p>
+        <p class="what">Software Security Engineer, <span class="line">SUSE Security Team</span></p>
         <p class="said">I triage, analyze and patch vulnerabilities before they ship, harden packaging and defaults, audit build pipelines, and act as product owner for a team of developers building internal automation platforms.</p>
       </li>
     </ol>
@@ -573,6 +573,7 @@ footer p { font-size: 1.125rem; text-wrap: balance }
              A new link also goes into the list of addresses in the print style sheet and into CONTENT.md. -->
         <ul class="cv">
           <li><span class="when">2026</span><span>I conceived Sentinel, an open-source platform for security-update management (<a href="https://github.com/vulnwatch/sentinel">backend</a>,&nbsp;<a href="https://github.com/vulnwatch/sentinel-aura">web&nbsp;UI</a>), for the SUSE Security Team, and started building it alone with LLM coding agents, working spec-first inside an agent harness I designed.</span></li>
+          <li><span class="when">2026</span><span>I wrote <a href="https://www.npmjs.com/package/opencode-total-session-cost">opencode-total-session-cost</a>, a plugin for the OpenCode coding agent that shows the full cost of a session, sub-agents and background tasks included.</span></li>
           <li><span class="when">2021</span><span>I wrote <a href="https://github.com/StayPirate/secbox">secbox</a>, an open-source containerized toolbox, to give the SUSE Security Team a ready-made setup for its daily work.</span></li>
           <li class="note">I’ve also sent fixes upstream to open-source projects I use: RedBeat, KeePassXC, rss2email and <span class="nb">SUSE’s osc-tiny.</span></li>
         </ul>
@@ -582,9 +583,9 @@ footer p { font-size: 1.125rem; text-wrap: balance }
         <ul class="cv">
           <li><span class="when">2019</span><span><a href="https://www.credly.com/badges/ac1af443-7234-426d-983b-642537c58651">GIAC Certified Incident Handler (GCIH)</a></span></li>
           <li><span class="when">2018</span><span><a href="https://www.credly.com/badges/d7cb9424-5395-4c30-81c9-15d90d4b497b">GIAC Penetration Tester (GPEN)</a></span></li>
-          <li><span class="when">2015</span><span>BSc in Computer Science, University of Camerino. Thesis: <a href="https://gianlu.ca/static/MITM_Attack_with_Patching_Binaries_on_the_Fly_by_Adding_Shellcodes.pdf">MITM Attack with Patching Binaries on the Fly by Adding Shellcodes</a></span></li>
+          <li><span class="when">2015</span><span>BSc in Computer Science, University of Camerino. Thesis: <a href="https://gianlu.ca/static/MITM_Attack_with_Patching_Binaries_on_the_Fly_by_Adding_Shellcodes.pdf">MITM Attack with Patching Binaries on the Fly by Adding Shellcodes</a> (in&nbsp;Italian)</span></li>
           <li><span class="when">2015</span><span>CLUSIT “Innovating Information Security” thesis award</span></li>
-          <li><span class="when">2014</span><span>Second place with my team at the IISFA Cybercop competition</span></li>
+          <li><span class="when">2014</span><span>Second place with my team at the IISFA Cybercop competition, Genoa</span></li>
         </ul>
       </section>
     </div>
@@ -592,11 +593,13 @@ footer p { font-size: 1.125rem; text-wrap: balance }
       <section class="block">
         <h2>Community and talks</h2>
         <ul class="cv">
-          <li class="note">I founded HackLab Ancona in 2016 and CameLUG, the Camerino Linux User Group, in 2013. I joined GLM, the Macerata Linux User Group, in 2012 and gave talks there.</li>
-          <li><span class="when">Dec 2016</span><span>My thesis research, University of Macerata (European Cyber Security Month)</span></li>
+          <li class="note">I founded HackLab Ancona in 2016 and CameLUG, the Camerino Linux User Group, in 2013. I joined GLM, the Macerata Linux User Group, in 2012 and gave talks there. From 2013 to 2017 I organized evenings of talks, recorded them and shared them on <a href="https://www.youtube.com/channel/UCpw3UDtSzMLXupy-X76k0nA">my YouTube channel</a>: over 170 hours of video.</li>
+          <li><span class="when">Dec 2016</span><span>“Intercept Inject Infect”, my thesis research, University of Macerata</span></li>
           <li><span class="when">Apr 2016</span><span>Bitcoin internals, University of Macerata</span></li>
-          <li><span class="when">Oct 2014</span><span>OTR messaging, ITIS “A.&nbsp;Merloni” (<a href="https://gianlu.ca/static/OTR.odp">slides</a>, <a href="https://www.youtube.com/watch?v=mRxApokOMTo&amp;t=180s">video</a>)</span></li>
-          <li><span class="when">May 2014</span><span>Tor hidden services, University of Camerino (<a href="https://www.youtube.com/watch?v=eOXp0BwMpQQ">TV report</a>)</span></li>
+          <li><span class="when">Dec 2014</span><span>How to write a shellcode and run it (<a href="https://www.youtube.com/watch?v=eYSVnoTA-B0">video</a>)</span></li>
+          <li><span class="when">Oct 2014</span><span>OTR messaging, Linux Day at ITIS “A.&nbsp;Merloni”, Fabriano (<a href="https://gianlu.ca/static/OTR.odp">slides</a>, <a href="https://www.youtube.com/watch?v=mRxApokOMTo&amp;t=178s">video</a>)</span></li>
+          <li><span class="when">May 2014</span><span>Tor hidden services, University of Camerino (<a href="https://www.youtube.com/watch?v=tTU45_wyReA">recording</a>, <a href="https://www.youtube.com/watch?v=eOXp0BwMpQQ">TV&nbsp;report</a>)</span></li>
+          <li><span class="when">Jan 2014</span><span>How Tor works and what the deep web is, CameLUG, University of Camerino (<a href="https://www.youtube.com/watch?v=uU2NoCGQBHc">video</a>)</span></li>
         </ul>
       </section>
       <section class="block">

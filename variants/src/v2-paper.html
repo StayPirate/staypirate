@@ -363,12 +363,11 @@ footer p { font-size: 1.125rem; text-wrap: balance }
   .periods .what .line { display: block }     /* three lines of heading and role in every entry, so the sentences start level */
 
   .lower { font-size: 1rem }
-  .col { display: grid; align-content: space-between }   /* both columns end on one line */
-  .col + .col { order: -1 }   /* second in the file and on a phone, under the photo here */
+  .col + .col { order: -1; grid-row: span 2 }   /* the talks: second in the file and on a phone, under the photo here, beside all the rest */
+  .lower > .block { grid-column: 2 }          /* Off duty closes the wide column */
   /* here the lists share one date column; any wider and the longest talk takes a third line in the narrow column */
   .cv li { grid-template-columns: 4.25rem minmax(0, 1fr); column-gap: 0 }
   .cv li + li { margin-top: 0.25rem }
-  .col:first-child .cv { max-width: 31rem }   /* a comfortable line in the wide column, which also keeps the two columns about level */
 
   footer { align-items: baseline }
   footer h2 { margin-bottom: 0 }
@@ -601,11 +600,11 @@ footer p { font-size: 1.125rem; text-wrap: balance }
           <li><span class="when">Jan 2014</span><span>How Tor works and what the deep web is, CameLUG, University of Camerino (<a href="https://www.youtube.com/watch?v=uU2NoCGQBHc">video</a>)</span></li>
         </ul>
       </section>
-      <section class="block">
-        <h2>Off duty</h2>
-        <p>Off duty you’ll find me 3D printing, repairing things at my workbench, flying drones, or playing <a href="https://boardgamegeek.com/profile/crazybyte/games">board games</a>.</p>
-      </section>
     </div>
+    <section class="block">
+      <h2>Off duty</h2>
+      <p>Off duty you’ll find me 3D printing, flying drones, or playing <a href="https://boardgamegeek.com/profile/crazybyte/games">board games</a>.</p>
+    </section>
   </div>
 
 </main>

@@ -89,7 +89,7 @@ news report about it, and each link text says which it is.
 
 ## Off duty (as corrected by Gianluca, wording still draft)
 
-> Off duty you'll find me 3D printing, repairing things at my workbench, flying drones, or playing [board games](https://boardgamegeek.com/profile/crazybyte/games).
+> Off duty you'll find me 3D printing, flying drones, or playing [board games](https://boardgamegeek.com/profile/crazybyte/games).
 
 ## Contact
 

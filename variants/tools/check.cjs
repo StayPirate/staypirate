@@ -32,7 +32,21 @@ const contactSentence = (address) => `Write to me at ${address}, or find me on L
 
 // How a program that collects addresses may read a file: the decodings it can apply without a browser.
 const ATEXT = "a-z0-9!#$%&'*+/=?^_`{|}~-";   // every sign RFC 5322 allows before the at sign, the dot aside
-const ADDRESS_SHAPED = new RegExp(`[.${ATEXT}]+@[a-z0-9-]+(?:\\.[a-z0-9-]+)*\\.[a-z]{2,}`, 'gi');   // an address at any domain
+// Where a text holds something shaped like an address, at any domain: -1 if nowhere. The search starts from each at sign, since
+// the embedded fonts and the photo are long runs of signs that may all stand before one.
+const DOMAIN_SHAPED = /@[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}/giy;
+const BEFORE_AT = new RegExp(`[.${ATEXT}]`, 'i');
+const addressShaped = (s) => {
+  for (let at = s.indexOf('@'); at >= 0; at = s.indexOf('@', at + 1)) {
+    DOMAIN_SHAPED.lastIndex = at;
+    if (at > 0 && BEFORE_AT.test(s[at - 1]) && DOMAIN_SHAPED.test(s)) {
+      let from = at;
+      while (from > 0 && at - from < 30 && BEFORE_AT.test(s[from - 1])) from--;   // far enough back to show it in a report
+      return from;
+    }
+  }
+  return -1;
+};
 // A dot and an at sign in the spellings people use to keep addresses from such programs: [dot], (dot), {dot}, "dot", "punto", [.],
 // and the same for "at". A program that undoes them is ordinary, so every spelling counts as the sign itself.
 const DOT_SPELLED = String.raw`[\[({<]\s*(?:dot|punto|\.)\s*[\])}>]`;
@@ -436,8 +450,8 @@ const norm = (s) => s.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replac
       const d = matches(s, anyhow(MAIL_HOST));
       if (d !== 1) found.push(`${label}: the domain of the address occurs ${d} times, expected once, in [data-d]`);
       // and nothing in the file has the shape of an address, at any domain
-      const shaped = [...s.matchAll(ADDRESS_SHAPED)].find((m) => m[0].length <= 100);
-      if (shaped) found.push(`${label}: ${around(s, shaped.index)}`);
+      const shaped = addressShaped(s);
+      if (shaped >= 0) found.push(`${label}: ${around(s, shaped)}`);
       // the scheme of mail links; the page's own script holds it in two pieces, so the readings that join strings are left out
       const sch = kind === 'joined' ? -1 : s.search(/mailto:/i);
       if (sch >= 0) scheme.push(`${label}: ${around(s, sch)}`);

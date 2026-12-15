@@ -194,8 +194,8 @@ To change the address:
   and keep `overflow-wrap: anywhere` below that width.
 - Do not add the address anywhere else, whole or in part, in any spelling
   (no `[at]` or `[dot]`, no reversed or encoded copy, no second copy of
-  either part),
-  and do not add an `email` or `contactPoint` property to the JSON-LD.
+  either part), and do not add an `email` or `contactPoint` property to the
+  JSON-LD.
 
 `check.cjs` guards all of this with the checks whose name starts with `mail-`:
 

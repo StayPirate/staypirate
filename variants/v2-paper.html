@@ -384,9 +384,10 @@ h1 {
 footer { margin-top: 2.25rem }
 footer p { font-size: 1.125rem; line-height: 1.6; text-wrap: balance }
 footer a { overflow-wrap: anywhere; padding: 0.22em 0 }
-.mail { overflow-wrap: anywhere }   /* nothing in the email address invites a line break, so it stays on one line;
-                                      like the links, it may break as a last resort, when a reader's large text
-                                      leaves no room for it, instead of pushing the page wider than the screen */
+.mail { overflow-wrap: anywhere }   /* nothing in the current email address invites a line break (it has no hyphen),
+                                      so it stays on one line; like the links, it may break as a last resort, when
+                                      a reader's large text leaves no room for it, instead of pushing the page
+                                      wider than the screen */
 
 /* ---------- wide phones: the stacked portrait stops growing ---------- */
 
@@ -857,8 +858,11 @@ footer a { overflow-wrap: anywhere; padding: 0.22em 0 }
     the brackets, and keep them square: without brackets the pieces run
     together again once spaces are dropped, and round ones make a comment in
     the syntax of mail addresses, which a mail parser skips, so that it would
-    return the real address. The hidden piece stands before the at sign, never
-    after it: there it would turn the domain into somebody else's.
+    return the real address. Keep the full stop before the closing bracket: a
+    program that deletes the brackets then gets a first part that ends in a
+    dot, which is no address at all, instead of an address that may be
+    somebody else's. The hidden piece stands before the at sign, never after
+    it: there it would turn the domain into somebody else's.
 
     The script after the sentence turns that text into a link that opens the
     visitor's mail program. It reads the two parts from the sentence, so its
@@ -868,11 +872,13 @@ footer a { overflow-wrap: anywhere; padding: 0.22em 0 }
     The class nb only keeps "or find me on" on one line, so that a narrow
     screen does not leave "or" alone after the address.
 
-    To change the address, edit only the text of [data-u] and [data-d]. No
-    hash changes. After an edit of the script itself, follow the note on
-    hashes in the comment above the career track.
+    To change the address, edit the text of [data-u] and [data-d] here, then
+    the two other places listed in README.md (the copy deck and the checker).
+    No hash changes. An address with a hyphen may break across lines at the
+    hyphen; README.md says what to do then. After an edit of the script
+    itself, follow the note on hashes in the comment above the career track.
   -->
-  <p>Write to me at <span class="mail" data-mail><span data-u>gianluca.gabrielli</span><span hidden> [remove this] </span>@<span data-d>pm.me</span></span>, <span class="nb">or find me on</span> <a href="https://linkedin.com/in/gianlucagabrielli">LinkedIn</a> and <a href="https://github.com/StayPirate">GitHub</a>.</p>
+  <p>Write to me at <span class="mail" data-mail><span data-u>gianluca.gabrielli</span><span hidden> [remove this.] </span>@<span data-d>pm.me</span></span>, <span class="nb">or find me on</span> <a href="https://linkedin.com/in/gianlucagabrielli">LinkedIn</a> and <a href="https://github.com/StayPirate">GitHub</a>.</p>
   <script>
     /* Turns the address in the sentence above into a link that opens the mail program.
        The two parts are read from the page, so there is no address in this text and it

@@ -26,8 +26,20 @@ const INTRO = [
 const MAIL_USER = 'gianluca.gabrielli';
 const MAIL_HOST = 'pm.me';
 
+// The contact sentence of the copy deck, with the address put in while the checks run.
+const CONTACT_HEADING = 'Contact';
+const contactSentence = (address) => `Write to me at ${address}, or find me on LinkedIn and GitHub.`;
+
 // How a program that collects addresses may read a file: the decodings it can apply without a browser.
-const ADDRESS_SHAPED = /[a-z0-9._%+-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,}/gi;   // an address at any domain
+const ATEXT = "a-z0-9!#$%&'*+/=?^_`{|}~-";   // every sign RFC 5322 allows before the at sign, the dot aside
+const ADDRESS_SHAPED = new RegExp(`[.${ATEXT}]+@[a-z0-9-]+(?:\\.[a-z0-9-]+)*\\.[a-z]{2,}`, 'gi');   // an address at any domain
+// A dot and an at sign in the spellings people use to keep addresses from such programs: [dot], (dot), {dot}, "dot", "punto", [.],
+// and the same for "at". A program that undoes them is ordinary, so every spelling counts as the sign itself.
+const DOT_SPELLED = String.raw`[\[({<]\s*(?:dot|punto|\.)\s*[\])}>]`;
+const AT_SPELLED = String.raw`[\[({<]\s*(?:at|chiocciola|@)\s*[\])}>]`;
+const DOT_ANYHOW = String.raw`[\s_-]*(?:\.|${DOT_SPELLED}|dot|punto)[\s_-]*`;
+const AT_ANYHOW = String.raw`\s*(?:@|${AT_SPELLED}|\s(?:at|chiocciola)\s)\s*`;
+const anyhow = (part) => part.split('.').map((p) => p.replace(/\W/g, '\\$&')).join(DOT_ANYHOW);   // the part with its dots in any spelling
 const point = (n, keep) => (n > 0 && n <= 0x10ffff ? String.fromCodePoint(n) : keep);
 const unpercent = (s) => s.replace(/%([0-9a-f]{2})/gi, (m, hex) => String.fromCharCode(parseInt(hex, 16)));
 const unjs = (s) => s.replace(/\\u\{([0-9a-f]{1,6})\}|\\u([0-9a-f]{4})|\\x([0-9a-f]{2})/gi, (m, a, b, c) => point(parseInt(a || b || c, 16), m));   // JavaScript and JSON string escapes
@@ -37,10 +49,13 @@ const tidy = (s) => s.normalize('NFKC').replace(/\p{Cf}/gu, '');   // look-alike
 const untag = (s, by) => s.replace(/<[^>]*>/g, by);
 const squeeze = (s) => s.replace(/[\p{Cf}\p{Z}\p{Cc}\p{Mn}]+/gu, '');   // white space, control, format and combining characters dropped
 const ascii = (s) => s.replace(/[^\x00-\x7f]+/g, '');
-const unconcat = (s) => s.replace(/["'`]\s*[+,]\s*["'`]/g, '');   // 'a' + 'b' and ["a", "b"] joined
-const unspell = (s) => s.replace(/\s*[[({<]\s*at\s*[\])}>]\s*|\s+at\s+/gi, '@');   // [at], (at), " at " rewritten
+const unconcat = (s) => s.replace(/["'`]\s*[+,]?\s*["'`]/g, '');   // 'a' + 'b', ["a", "b"] and the "a" "b" of CSS joined
+const unspell = (s) => s.replace(new RegExp(String.raw`\s*${AT_SPELLED}\s*|\s+(?:at|chiocciola)\s+`, 'gi'), '@')   // [at], (at), " at " rewritten,
+  .replace(new RegExp(String.raw`\s*${DOT_SPELLED}\s*|\s+(?:dot|punto)\s+`, 'gi'), '.');                           // and [dot], (dot), " dot "
+const unremark = (s) => s.replace(/<!--[\s\S]*?-->/g, '');   // HTML comments taken out, as a program does that then reads what they stood in
 const uncomment = (s) => { let was; do { was = s; s = s.replace(/\s*\([^()]*\)\s*/g, ''); } while (s !== was); return s; };   // "(...)" is a comment in the syntax of mail addresses
 const occurrences = (s, part) => s.toLowerCase().split(part.toLowerCase()).length - 1;
+const matches = (s, source) => (s.match(new RegExp(source, 'gi')) || []).length;
 const base64Cores = (part) => ['', 'x', 'xx'].map((pad) => Buffer.from(pad + part, 'utf8').toString('base64').slice(pad ? 4 : 0, -4));   // what base64 text of anything holding the part contains
 
 // The links written in the file. With scripts the page has one more, the link that opens the mail program (see the mail checks).
@@ -330,11 +345,15 @@ const norm = (s) => s.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replac
       if ((ascii(decoy).match(/[a-z]/gi) || []).length < 6) flaws.push(`the hidden piece ${JSON.stringify(decoy)} holds no readable words: it must tell a person who sees it what to do`);
       if (uncomment(decoy).trim() === '') flaws.push(`the hidden piece ${JSON.stringify(decoy)} is a comment in the syntax of mail addresses: a mail parser skips "(...)" and returns the real address`);
       if (/@/.test(tidy(decoy))) flaws.push(`the hidden piece ${JSON.stringify(decoy)} holds an at sign`);
-      if (!/[^\w\s.%+-]/.test(ascii(decoy))) flaws.push(`the hidden piece ${JSON.stringify(decoy)} needs a square bracket or another sign that no address holds, or it runs into the address once spaces are dropped`);
+      // Square brackets, and nothing after the closing one but a space: no address may hold that sign, so whatever a program does
+      // with the spaces, the text before the at sign ends there. A full stop before the closing bracket: a program that deletes
+      // the brackets then gets a first part that ends in a dot, which is no address, instead of somebody else's.
+      if (!/^\s+\[[^\][]*\]\s+$/.test(decoy)) flaws.push(`the hidden piece ${JSON.stringify(decoy)} must be a space, words in one pair of square brackets and a space, with nothing else before or after`);
+      else if (!/\.\]\s+$/.test(decoy)) flaws.push(`the hidden piece ${JSON.stringify(decoy)} must end its words with a full stop, directly before the closing bracket`);
     }
     add('mail-markup-as-designed', flaws.length === 0, flaws.join('; ') || `the hidden piece is ${JSON.stringify(kh.text)}`);
 
-    // The file as such a program may see it: as it is, and with every decoding that needs no browser. The character references are
+    // A file as such a program may see it: as it is, and with every decoding that needs no browser. The character references are
     // resolved by the browser, so that every named one is known; they and the percent-encoding are resolved twice.
     const unref = async (s) => {
       const refs = [...new Set(s.match(/&#?[a-z0-9]+;?/gi) || [])];
@@ -342,63 +361,141 @@ const norm = (s) => s.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replac
       const table = new Map(refs.map((ref, i) => [ref, chars[i]]));
       return s.replace(/&#?[a-z0-9]+;?/gi, (ref) => table.get(ref));
     };
-    const once = await unref(html);
-    const twice = unpercent(unpercent(await unref(once)));
-    const asJs = tidy(unoctal(unjs(twice)));   // every decoding at once, the backslash escapes read as JavaScript and JSON
-    const asCss = tidy(uncss(twice));          // the same, the backslash escapes read as CSS
-    const text = untag(asJs, '');
+    const decode = async (s) => unpercent(unpercent(await unref(await unref(s))));
+    const readings = async (s) => {
+      const once = await unref(s);
+      const twice = await decode(s);
+      const asJs = tidy(unoctal(unjs(twice)));   // every decoding at once, the backslash escapes read as JavaScript and JSON
+      const asCss = tidy(uncss(twice));          // the same, the backslash escapes read as CSS
+      const text = untag(asJs, '');
+      const bare = tidy(unoctal(unjs(await decode(unremark(s)))));   // the comments go first: one that stands inside a tag or a value hides nothing
+      return [
+        ['the file as it is', s],
+        ['character references decoded', once],
+        ['percent-encoding decoded', unpercent(s)],
+        ['character references and percent-encoding decoded twice', twice],
+        ['JavaScript and JSON escapes decoded', unoctal(unjs(s))],
+        ['CSS escapes decoded', uncss(s)],
+        ['every decoding at once, escapes as in JavaScript', asJs],
+        ['every decoding at once, escapes as in CSS', asCss],
+        ['tags removed', untag(s, '')],
+        ['decoded, tags removed', text],
+        ['decoded, tags removed, escapes as in CSS', untag(asCss, '')],
+        ['decoded, tags replaced by spaces', untag(asJs, ' ')],
+        ['comments removed', unremark(s)],
+        ['comments removed, then decoded', bare],
+        ['comments removed, then decoded, tags removed', untag(bare, '')],
+        ['white space collapsed', s.replace(/\s+/g, ' ')],
+        ['white space and invisible characters dropped', squeeze(s)],
+        ['decoded, white space and invisible characters dropped', squeeze(asJs)],
+        ['decoded, tags removed, white space and invisible characters dropped', squeeze(text)],
+        ['decoded, tags removed, all but ASCII dropped', ascii(untag(twice, ''))],
+        ['decoded, all but ASCII dropped', ascii(twice)],
+        ['decoded, mail comments "(...)" dropped', uncomment(text)],
+        ['decoded, string concatenation joined', unconcat(asJs), 'joined'],
+        ['decoded, escapes as in CSS, string concatenation joined', unconcat(asCss), 'joined'],
+        ['decoded, a written-out "at" and "dot" rewritten', unspell(asJs), 'respelled'],
+        ['decoded, tags removed, a written-out "at" and "dot" rewritten', unspell(text), 'respelled'],
+        ['decoded, comments and tags removed, a written-out "at" and "dot" rewritten', unspell(untag(bare, '')), 'respelled'],
+      ];
+    };
     // Rewriting " at " also hits the sentence itself, "Write to me at" followed by the first part: those words are put back, so that
     // what follows the first part is still read.
-    const respell = (s) => unspell(s).replace(new RegExp(`\\bme@(?=${MAIL_USER.replace(/\W/g, '\\$&')})`, 'gi'), 'me at ');
-    const domText = await page.evaluate(() => document.documentElement.textContent);
+    const respell = (s) => s.replace(new RegExp(`\\bme@(?=${anyhow(MAIL_USER)})`, 'gi'), 'me at ');
+    // What a real HTML parser hands over, with the corners a tag stripper never reaches: the text of the document, the content of
+    // every <template>, the comments, and the attribute values of each element, joined.
+    const parsed = await page.evaluate(() => {
+      const text = []; const comments = []; const values = [];
+      const walk = (root) => {
+        const it = document.createNodeIterator(root, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_COMMENT);
+        for (let n = it.nextNode(); n; n = it.nextNode()) {
+          if (n.nodeType === 8) { comments.push(n.data); continue; }
+          if (n.attributes.length) values.push([...n.attributes].map((a) => a.value).join(''));
+          if (n.tagName === 'TEMPLATE') { text.push(n.content.textContent); walk(n.content); }
+        }
+      };
+      walk(document);
+      return [document.documentElement.textContent, ...text, ...comments, ...values].join('\n');
+    });
     const bodyText = await page.evaluate(() => document.body.textContent);
     const views = [
-      ['the file as it is', html],
-      ['character references decoded', once],
-      ['percent-encoding decoded', unpercent(html)],
-      ['character references and percent-encoding decoded twice', twice],
-      ['JavaScript and JSON escapes decoded', unoctal(unjs(html))],
-      ['CSS escapes decoded', uncss(html)],
-      ['every decoding at once, escapes as in JavaScript', asJs],
-      ['every decoding at once, escapes as in CSS', asCss],
-      ['tags removed', untag(html, '')],
-      ['decoded, tags removed', text],
-      ['decoded, tags removed, escapes as in CSS', untag(asCss, '')],
-      ['decoded, tags replaced by spaces', untag(asJs, ' ')],
-      ['white space collapsed', html.replace(/\s+/g, ' ')],
-      ['white space and invisible characters dropped', squeeze(html)],
-      ['decoded, tags removed, white space and invisible characters dropped', squeeze(text)],
-      ['decoded, tags removed, all but ASCII dropped', ascii(untag(twice, ''))],
-      ['decoded, all but ASCII dropped', ascii(twice)],
-      ['decoded, mail comments "(...)" dropped', uncomment(text)],
-      ['decoded, string concatenation joined', unconcat(asJs), 'joined'],
-      ['decoded, a written-out "at" rewritten', respell(asJs)],
-      ['decoded, tags removed, a written-out "at" rewritten', respell(text)],
+      ...(await readings(html)).map(([label, s, kind]) => [label, kind === 'respelled' ? respell(s) : s, kind]),
       ['document.body.textContent', bodyText],
       ['document.body.textContent, white space and invisible characters dropped', squeeze(bodyText)],
-      ['textContent of the whole document', domText],
+      ['the document as an HTML parser returns it: text, template contents, comments and attribute values', parsed],
+      ['the same, a written-out "at" and "dot" rewritten', respell(unspell(parsed))],
+      ['the same, white space and invisible characters dropped', squeeze(parsed)],
     ];
     const around = (s, i) => JSON.stringify(s.slice(Math.max(0, i - 30), i + 40));
     const found = []; const scheme = [];
     for (const [label, s, kind] of views) {
-      // the first part of the address stands in the file once, in [data-u]: a second copy, in any spelling, is half of a second address
-      const n = occurrences(s, MAIL_USER);
+      // each part of the address stands in the file once, in [data-u] and in [data-d], whatever the spelling of its dots ("dot",
+      // [dot], a dot between spaces): a second copy of either is half of a second address
+      const n = matches(s, anyhow(MAIL_USER));
       if (n !== 1) found.push(`${label}: the part before the at sign occurs ${n} times, expected once, in [data-u]`);
+      const d = matches(s, anyhow(MAIL_HOST));
+      if (d !== 1) found.push(`${label}: the domain of the address occurs ${d} times, expected once, in [data-d]`);
       // and nothing in the file has the shape of an address, at any domain
       const shaped = [...s.matchAll(ADDRESS_SHAPED)].find((m) => m[0].length <= 100);
       if (shaped) found.push(`${label}: ${around(s, shaped.index)}`);
-      // the scheme of mail links; the page's own script holds it in two pieces, so the reading that joins strings is left out
+      // the scheme of mail links; the page's own script holds it in two pieces, so the readings that join strings are left out
       const sch = kind === 'joined' ? -1 : s.search(/mailto:/i);
       if (sch >= 0) scheme.push(`${label}: ${around(s, sch)}`);
     }
     // not backwards and not in base64 either, in the file or inside what it embeds
+    const twice = await decode(html); const asJs = tidy(unoctal(unjs(twice))); const asCss = tidy(uncss(twice));
     const backwards = [...MAIL_USER].reverse().join('');
     if ([html, asJs, asCss].some((s) => occurrences(s, backwards))) found.push('the part before the at sign is in the file backwards');
     const cores = [MAIL_USER, MAIL_USER.toUpperCase()].flatMap(base64Cores);
     if ([html, twice].some((s) => cores.some((c) => s.includes(c)))) found.push('the part before the at sign is in the file in base64');
     add('mail-no-mailto-in-file', scheme.length === 0, scheme.length ? scheme.join(' | ').slice(0, 400) : `${views.length} readings of the file`);
     add('mail-not-harvestable', found.length === 0, found.length ? `${found.length} finding(s): ${found.join(' | ').slice(0, 600)}`
-      : `${views.length} readings of the file: none holds an address, each holds the part before the at sign once`);
+      : `${views.length} readings of the file: none holds an address, each holds either part of it once`);
+
+    // The rule holds for the whole repository, not for the built page alone: every file of this folder is read the same way. Left
+    // out are the four other variants, which keep the earlier text until they are deleted, and what .gitignore keeps out of the
+    // repository. In the page and in its source the sentence written as designed is taken out first; it is the one place where the
+    // two parts may stand near each other, and mail-markup-as-designed looks at it. Everywhere else the parts stay apart: the
+    // first part with an at sign and the domain after it, anything addressed at the domain, the first part after the scheme of
+    // mail links, and the first part with an at sign right behind it are all refused, in every reading and every spelling.
+    {
+      const user = anyhow(MAIL_USER); const host = anyhow(MAIL_HOST);
+      const refused = [
+        ['both parts with an at sign between them', `${user}[\\s\\S]{0,40}?${AT_ANYHOW}[\\s\\S]{0,40}?${host}`],
+        ['an address at the domain of the owner', `[.${ATEXT}]${AT_ANYHOW}${host}`],
+        ['the scheme of mail links before the first part', `mailto:\\s*${user}`],
+        ['the first part with an at sign behind it', `${user}${AT_ANYHOW}`],
+      ];
+      const tag = (attr) => `<span\\b[^<>]*\\b${attr}\\b[^<>]*>`;
+      const designed = new RegExp(`(${tag('data-mail')}${tag('data-u')})${MAIL_USER.replace(/\W/g, '\\$&')}(</span>${tag('hidden')})[^<>@]*(</span>)@(${tag('data-d')})${MAIL_HOST.replace(/\W/g, '\\$&')}(</span></span>)`);
+      const ignore = (fs.existsSync(path.join(root, '.gitignore')) ? fs.readFileSync(path.join(root, '.gitignore'), 'utf8') : '').split('\n').map((l) => l.trim()).filter((l) => l && !l.startsWith('#'));
+      const skip = (rel) => /^(?:src\/)?(?:v1-f-personal|v3-swiss|v4-nightline|v5-system)\.html$/.test(rel) || /(?:^|\/)(?:node_modules|\.git)(?:\/|$)/.test(rel)
+        || ignore.some((g) => (g.endsWith('/') ? (rel + '/').startsWith(g) : rel === g));
+      const files = [];
+      const walk = (dir) => {
+        for (const e of fs.readdirSync(path.join(root, dir), { withFileTypes: true })) {
+          const rel = dir ? `${dir}/${e.name}` : e.name;
+          if (skip(rel)) continue;
+          if (e.isDirectory()) walk(rel); else if (e.isFile()) files.push(rel);
+        }
+      };
+      walk('');
+      const inFiles = [];
+      for (const rel of files.sort()) {
+        // read as text whatever the file is; the zero bytes go, so that a file saved as UTF-16 is read as well
+        let body = fs.readFileSync(path.join(root, rel)).toString('utf8').replace(/\0/g, '');
+        if (rel === `${name}.html` || rel === `src/${name}.html`) body = body.replace(designed, '$1$2$3$4$5');
+        const hit = new Set();
+        for (const [label, s] of await readings(body)) {
+          for (const [what, source] of refused) {
+            const at = s.search(new RegExp(source, 'i'));
+            if (at >= 0 && !hit.has(what)) { hit.add(what); inFiles.push(`${rel}: ${what} (${label}) ${around(s, at)}`); }
+          }
+        }
+      }
+      add('mail-not-in-repository-files', inFiles.length === 0, inFiles.length ? `${inFiles.length} finding(s): ${inFiles.join(' | ').slice(0, 700)}`
+        : `${files.length} files read, the four other variants and what .gitignore lists left out: the two parts stand together in none`);
+    }
 
     // the structured data as a JSON parser returns it: no property for an address, no value that holds one or a part of one
     const ldFlaws = [];
@@ -430,12 +527,21 @@ const norm = (s) => s.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replac
       const pg = await c.newPage(); await pg.goto(base); await pg.evaluate(() => document.fonts.ready);
       const st = await mailState(pg);
       if (!st) {
-        for (const id of ['readable', 'selectable', 'spoken', 'printed']) add(`mail-${id}-${mode}`, false, 'no [data-mail] on the page');
+        for (const id of ['sentence-as-approved', 'readable', 'selectable', 'spoken', 'printed']) add(`mail-${id}-${mode}`, false, 'no [data-mail] on the page');
         add(js ? 'mail-link-js-on' : 'mail-no-link-js-off', false, 'no [data-mail] on the page');
         await c.close(); continue;
       }
       got[mode] = st;
       const one = (s) => norm(s).includes(address);
+      // the contact section shows the heading and the approved sentence, and nothing more: no second way of writing the address
+      const foot = await pg.evaluate(() => {
+        const m = document.querySelector('[data-mail]'); const f = m.closest('footer, section') || m.parentElement.parentElement;
+        const h = f.querySelector('h1, h2, h3, h4');
+        return { all: f.innerText, heading: h ? h.innerText : '', raw: h ? h.textContent : '' };
+      });
+      const sentence = contactSentence(address);
+      const asApproved = norm(foot.raw) === CONTACT_HEADING && norm(st.text) === sentence && norm(foot.all) === norm(`${foot.heading} ${sentence}`);
+      add(`mail-sentence-as-approved-${mode}`, asApproved, asApproved ? '' : `the contact section reads: ${norm(foot.all).slice(0, 300)}`);
       add(`mail-readable-${mode}`, one(st.text) && st.decoysShown === 0,
         one(st.text) ? (st.decoysShown ? `${st.decoysShown} hidden piece(s) of the address are displayed` : '') : `the sentence reads: ${norm(st.text)}`);
       add(`mail-selectable-${mode}`, one(st.selected) && norm(st.selected) === norm(st.text), one(st.selected) ? (norm(st.selected) === norm(st.text) ? '' : `selected "${norm(st.selected)}", shown "${norm(st.text)}"`) : `selecting the sentence gives: ${norm(st.selected)}`);

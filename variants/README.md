@@ -58,8 +58,9 @@ automatically: one network request, a Content-Security-Policy with the
 directives of the brief and no other, a clean console, file size, the intro
 word for word, only the approved links, the name as the largest text, photo and
 intro ending at the same height, no horizontal scroll from 360 px to 1920 px
-nor at 360 px with the text at twice its size, axe-core WCAG 2.2 A and AA in light and dark, visible focus, and the same
-visible text with JavaScript disabled as with it. For a page with a script it
+nor at 360 px with the text at twice its size, axe-core WCAG 2.2 A and AA in
+light and dark, visible focus, and the same visible text with JavaScript
+disabled as with it. For a page with a script it
 also checks that `script-src` lists only the hashes of the scripts on the page
 with no `script-src-elem` or `script-src-attr` beside it, that the career track
 follows a later clock and ignores an earlier or absurd one, that the script
@@ -109,25 +110,31 @@ references and percent-encoding. Most run no script and apply no style sheet.
 So the address is **never written in one piece in any committed file**, in any
 encoding: not in the page, not in a link, not in the JSON-LD, not in a
 comment, not in `CONTENT.md`, not in `check.cjs`, not here. The part before
-the at sign and the domain are always kept apart, and on the page the part
-before the at sign is written exactly once.
+the at sign and the domain are always kept apart, and on the page each of the
+two is written exactly once.
 
 In `src/v2-paper.html` the contact sentence holds the address as plain text in
 three pieces inside `[data-mail]`: the part before the at sign in `[data-u]`,
 the at sign, the domain in `[data-d]`. Between the first part and the at sign
-stands a short piece with the `hidden` attribute, ` [remove this] `. A browser
+stands a short piece with the `hidden` attribute, ` [remove this.] `. A browser
 does not show, select, copy, print or read aloud what is hidden, so a visitor
 gets the real address; the style sheet repeats the rule
 (`[hidden] { display: none !important }`) so that no other rule can undo it. A
 program that strips the tags gets the hidden words in the middle and finds no
-address. Three things about the hidden piece are deliberate:
+address. Four things about the hidden piece are deliberate:
 
 - It is made of words. A person whose reader ignores `hidden` sees them, so
   they must tell that person what to do.
 - It stands in square brackets. Without brackets the pieces form something
   address-shaped again once the spaces are dropped. Round brackets are worse
   than none: `(...)` is a comment in the syntax of mail addresses (RFC 5322),
-  so a mail parser skips it and returns the real address.
+  so a mail parser skips it and returns the real address. Nothing follows the
+  closing bracket but a space: no address may hold that sign, so the text
+  before the at sign ends there however a program treats the spaces.
+- Its words end with a full stop, directly before the closing bracket. A
+  program that deletes the brackets and joins the rest gets a first part that
+  ends in a dot. That is no valid address; without the full stop it would be
+  a valid one, at the owner's domain, that may be somebody else's mailbox.
 - It stands before the at sign. After it, a program that strips the tags
   would get a working-looking address at another domain, which may be
   somebody else's mailbox.
@@ -144,10 +151,11 @@ refuses the script, the address stays readable, selectable text. The print
 style sheet needs nothing special: the address prints as part of the sentence,
 and the table of link addresses under it lists the web links only.
 
-Nothing in the address invites a line break, so it stays on one line at every
-width from 360 px. It is not forced to: like the links, it may break as a last
-resort (`overflow-wrap: anywhere`), so that a reader who enlarges the text a
-lot gets a broken address instead of a page wider than the screen.
+Nothing in the current address invites a line break (it has no hyphen), so it
+stays on one line at every width from 360 px. It is not forced to: like the
+links, it may break as a last resort (`overflow-wrap: anywhere`), so that a
+reader who enlarges the text a lot gets a broken address instead of a page
+wider than the screen.
 
 What this does not stop, and no way of writing an address that people can read
 will:
@@ -161,9 +169,16 @@ will:
   joins the text around a lone at sign. Any hidden piece can be undone by
   someone who aims at it; square brackets only close the route that the mail
   standard itself offers.
+- What is already in the history. Commit `f3cf875` of this branch wrote the
+  hidden piece in round brackets, the form a mail parser undoes. The address
+  was never committed in one piece, but do not publish the page from that
+  commit.
 - Addresses published elsewhere. The other variants and the old site files in
   this repository, and its history, still hold earlier addresses of the owner.
-  Do not use the new address as the author address of commits either.
+  If the new address is only another name for a mailbox whose earlier address
+  is public, mail sent to the earlier one arrives all the same; only a
+  different first part, or an alias, changes that. Do not use the new address
+  as the author address of commits either.
 
 To change the address:
 
@@ -171,30 +186,52 @@ To change the address:
   cells in the Contact section of `CONTENT.md` and the constants `MAIL_USER`
   and `MAIL_HOST` in `tools/check.cjs`, then rebuild. The script does not
   change, so no hash changes.
+- An address with a hyphen can break across lines at the hyphen, at ordinary
+  widths too. If `mail-on-one-line@360-1920` fails after a change, that is the
+  cause. Do not swap the hyphen for a non-breaking one, which is another
+  character and makes the address wrong: give `.mail` the rule
+  `white-space: nowrap` from the width at which the address fits on a line,
+  and keep `overflow-wrap: anywhere` below that width.
 - Do not add the address anywhere else, whole or in part, in any spelling
-  (no `[at]`, no reversed or encoded copy, no second copy of the first part),
+  (no `[at]` or `[dot]`, no reversed or encoded copy, no second copy of
+  either part),
   and do not add an `email` or `contactPoint` property to the JSON-LD.
 
 `check.cjs` guards all of this with the checks whose name starts with `mail-`:
 
 - `mail-markup-as-designed`: `[data-mail]` holds `[data-u]`, one hidden piece,
   the at sign and `[data-d]`, in this order and nothing else; the two parts are
-  those of the address; the hidden piece has words, a sign that no address
-  holds, and is not a `(...)` comment.
+  those of the address; the hidden piece is a space, words in one pair of
+  square brackets that end with a full stop, and a space.
 - `mail-not-harvestable` and `mail-no-mailto-in-file` read the built file the
   way such programs do: as it is; with character references and
   percent-encoding decoded, twice; with the escapes of JavaScript, JSON and CSS
   decoded; with look-alike characters folded and invisible ones dropped;
-  without tags; with white space collapsed or dropped; with everything but
-  ASCII dropped; with `(...)` comments dropped; with joined strings
-  (`'a' + 'b'`) put together; with a written-out "at" turned into an at sign;
-  and as the text of the document. In every reading the part before the at
-  sign must occur exactly once, nothing may have the shape of an address at
-  any domain, and `mailto:` may not occur. The first part may not occur
-  backwards or in base64 either.
+  without tags; without HTML comments, then decoded; with white space
+  collapsed or dropped, before and after decoding; with everything but ASCII
+  dropped; with `(...)` comments dropped; with joined strings (`'a' + 'b'`,
+  and the `"a" "b"` of CSS) put together; with a written-out "at" or "dot"
+  (`[at]`, `(dot)`, `punto` and the like) turned into the sign; as the text of
+  the document; and as an HTML parser returns the document, with the content
+  of `<template>` elements, the comments and the attribute values. In every
+  reading each of the two parts must occur exactly once, whatever the spelling
+  of its dot, nothing may have the shape of an address at any domain, with any
+  sign the mail standard allows before the at sign, and `mailto:` may not
+  occur. The first part may not occur backwards or in base64 either.
+- `mail-not-in-repository-files` applies the rule to the repository: it reads
+  every file of `variants/` in the same readings, except the four other
+  variants and what `.gitignore` lists. It refuses the two parts with an at
+  sign between them, anything addressed at the owner's domain, the first part
+  after `mailto:` and the first part with an at sign right behind it, in any
+  spelling. The sentence of the page, written as designed, is the one place
+  where the parts may stand near each other. The split forms that pass are the
+  ones in use: two table cells in `CONTENT.md`, two constants in `check.cjs`.
 - `mail-not-in-json-ld`: the structured data, as a JSON parser returns it, has
   no `email` or `contactPoint` and no value holding an at sign or a part of
   the address.
+- `mail-sentence-as-approved`: with scripts off and on, the contact section
+  shows its heading and the sentence of the copy deck, and nothing more, so
+  that no second way of writing the address can be added beside it.
 - With scripts off and on, the sentence as rendered, as selected for copying,
   as given to screen readers and as printed holds the address in one piece on
   one line; with scripts there is exactly one mail link, to the address, named
@@ -203,8 +240,10 @@ To change the address:
 - `no-hscroll@360-text-200%`: at 360 px with the text at twice its size the
   page does not scroll sideways and the address is not cut off.
 
-A reading that reports a second copy of the first part means just that: write
-the name with a space, as in the heading, wherever the address is not meant.
+If `mail-not-harvestable` reports that the part before the at sign occurs
+twice, the page spells the dotted form somewhere else: write the name with a
+space there, as in the heading. If it reports the domain twice, the domain is
+written somewhere outside `[data-d]`: take it out.
 
 ## Script hashes
 

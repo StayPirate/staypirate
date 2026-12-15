@@ -33,8 +33,10 @@ the footer (the email address).
 - The fonts are Newsreader (400, 400 italic, 500) and IBM Plex Mono (400),
   subsetted to Basic Latin plus a few punctuation marks and arrows, both under
   the SIL Open Font License 1.1.
-- `assets/photo.jpg` is the portrait, 720 by 900 pixels and under 60 KB. To
-  change it, replace the file with one of the same shape and rebuild.
+- `assets/photo.jpg` is the portrait, 720 by 800 pixels and under 60 KB. The
+  page fills its frame from the top edge of the photo down, so the head sits
+  close to that edge. To change it, replace the file with one of the same
+  shape and rebuild.
 
 ## Script hashes
 

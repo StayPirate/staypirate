@@ -43,12 +43,13 @@ every link.
 
 ## Things I make (draft)
 
-A dated list in the form of the credentials, newest first: the year a thing
+A dated list in the form of the credentials, newest year first and, within a
+year, the larger work first: the year a thing
 started and one sentence in the first person and the past tense. The closing
 line is a habit, not a dated thing, so it has no year and no links.
 
 - 2026 · I conceived Sentinel, an open-source platform for security-update management ([backend](https://github.com/vulnwatch/sentinel), [web UI](https://github.com/vulnwatch/sentinel-aura)), for the SUSE Security Team, and started building it alone with LLM coding agents, working spec-first inside an agent harness I designed.
-- 2026 · I wrote [opencode-total-session-cost](https://www.npmjs.com/package/opencode-total-session-cost), a plugin for the OpenCode coding agent that shows the full cost of a session, sub-agents and background tasks included.
+- 2026 · I wrote [opencode-total-session-cost](https://www.npmjs.com/package/opencode-total-session-cost), a plugin for the OpenCode coding agent, to show the full cost of a session, sub-agents and background tasks included.
 - 2021 · I wrote [secbox](https://github.com/StayPirate/secbox), an open-source containerized toolbox, to give the SUSE Security Team a ready-made setup for its daily work.
 - I've also sent fixes upstream to open-source projects I use: RedBeat, KeePassXC, rss2email and SUSE's osc-tiny.
 
@@ -61,7 +62,7 @@ it began, so it stays true when nobody edits the page.
 
 - 2019 · [GIAC Certified Incident Handler (GCIH)](https://www.credly.com/badges/ac1af443-7234-426d-983b-642537c58651)
 - 2018 · [GIAC Penetration Tester (GPEN)](https://www.credly.com/badges/d7cb9424-5395-4c30-81c9-15d90d4b497b)
-- 2015 · BSc in Computer Science, University of Camerino. Thesis: [MITM Attack with Patching Binaries on the Fly by Adding Shellcodes](https://gianlu.ca/static/MITM_Attack_with_Patching_Binaries_on_the_Fly_by_Adding_Shellcodes.pdf) (in Italian)
+- 2015 · BSc in Computer Science, University of Camerino. Thesis: [MITM Attack with Patching Binaries on the Fly by Adding Shellcodes](https://gianlu.ca/static/MITM_Attack_with_Patching_Binaries_on_the_Fly_by_Adding_Shellcodes.pdf)
 - 2015 · CLUSIT "Innovating Information Security" thesis award
 - 2014 · Second place with my team at the IISFA Cybercop competition, Genoa
 
@@ -70,7 +71,7 @@ certification as the link text and no word about validity.
 
 ## Community and talks (draft)
 
-- I founded HackLab Ancona in 2016 and CameLUG, the Camerino Linux User Group, in 2013. I joined GLM, the Macerata Linux User Group, in 2012 and gave talks there. From 2013 to 2017 I organized evenings of talks, recorded them and shared them on [my YouTube channel](https://www.youtube.com/channel/UCpw3UDtSzMLXupy-X76k0nA): over 170 hours of video.
+- I founded HackLab Ancona in 2016 and CameLUG, the Camerino Linux User Group, in 2013. I joined GLM, the Macerata Linux User Group, in 2012 and gave talks there. The talks I recorded at these groups are on [YouTube](https://www.youtube.com/channel/UCpw3UDtSzMLXupy-X76k0nA).
 - Dec 2016 · "Intercept Inject Infect", my thesis research, University of Macerata
 - Apr 2016 · Bitcoin internals, University of Macerata
 - Dec 2014 · How to write a shellcode and run it ([video](https://www.youtube.com/watch?v=eYSVnoTA-B0))
@@ -79,14 +80,16 @@ certification as the link text and no word about validity.
 - Jan 2014 · How Tor works and what the deep web is, CameLUG, University of Camerino ([video](https://www.youtube.com/watch?v=uU2NoCGQBHc))
 
 A talk is dated by the month it was given. For the two rows of January and
-December 2014 only the month the recording was published is known, a few days
-after the evening for the talks whose day is known: the owner confirms or
+December 2014 only the day the recording was published is known (17 January and
+22 December 2014). The three recordings whose day is known went up 1, 5 and 7
+days after the event, but the channel also has batches published weeks or
+months later, so each month is likely and not certain: the owner confirms or
 corrects them. The May 2014 talk has two links, its recording and a regional TV
 news report about it, and each link text says which it is.
 
 ## Off duty (as corrected by Gianluca, wording still draft)
 
-> Off duty you'll find me 3D printing, repairing things at my workbench, or playing board games from [my collection](https://boardgamegeek.com/collection/user/crazybyte).
+> Off duty you'll find me 3D printing, repairing things at my workbench, flying drones, or playing [board games](https://boardgamegeek.com/profile/crazybyte/games).
 
 ## Contact
 
@@ -117,7 +120,7 @@ addresses once, under the contact sentence, each after a label: LinkedIn;
 GitHub; Sentinel backend; Sentinel web UI; OpenCode plugin; secbox; GCIH;
 GPEN; Thesis; YouTube channel; Shellcode talk, video; OTR talk, slides; OTR
 talk, video; Tor talk, recording; Tor talk, TV report; Tor and deep web talk,
-video; Board game collection.
+video; Board games.
 
 ## Never on the page
 

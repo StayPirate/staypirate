@@ -87,14 +87,11 @@ h1 {
 .role { margin-top: 1rem }
 .role .sep { color: var(--accent); padding: 0 0.4em }
 
-/* the button that speaks the name: beside it where there is room, at the end of the first role line on phones */
-.name { position: relative }
+/* the button that speaks the name, beside it and standing on its baseline; on phones the name is set a little
+   smaller so that the button fits on its line */
+.name { display: flex; align-items: baseline; gap: 0.5rem }
 .say {
-  display: grid;
-  place-items: center;
-  width: 1.75rem;
-  height: 1.75rem;
-  padding: 0;
+  padding: 0.45rem 0.2rem 0;                  /* the top padding makes the target taller; the icon's foot is the baseline */
   border: 0;
   border-radius: 2px;
   background: none;
@@ -104,7 +101,7 @@ h1 {
 .say[hidden] { display: none }
 .say:hover { color: var(--accent) }
 .say:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
-.say svg { width: 1.25rem; height: 1.25rem; fill: currentColor; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round }
+.say svg { display: block; width: 1.6rem; height: 1.333rem; fill: currentColor; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round }
 .say svg path + path { fill: none }
 
 /* ---------- photo and intro ---------- */
@@ -336,18 +333,14 @@ footer p { font-size: 1.125rem; text-wrap: balance }
 @media screen and (max-width: 34.99875em) {
   .role { line-height: 1.7 }
   .role span { display: block }
-  .say { position: absolute; right: -0.25rem; top: calc(100% + 1rem + (1.7 * var(--label) - 1.75rem) / 2) }
+  h1 { font-size: 10vw }
+  .name { gap: 0.45rem }
+  .say svg { width: 1.3rem; height: 1.083rem }
   .role .sep { display: none }
   .portrait { aspect-ratio: 1; margin-bottom: 1.5rem }
 }
 
 /* ---------- from large phones up: the portrait is set into the letter ---------- */
-
-@media print, screen and (min-width: 35em) {
-  .name { display: flex; align-items: center; gap: 0.5rem }
-  .say { width: 2.25rem; height: 2.25rem }
-  .say svg { width: 1.6rem; height: 1.6rem }
-}
 
 @media screen and (min-width: 35em) and (max-width: 62.49875em) {
   .portrait {
@@ -481,7 +474,7 @@ footer p { font-size: 1.125rem; text-wrap: balance }
   <div class="name">
     <h1>Gianluca Gabrielli</h1>
     <button class="say" type="button" hidden aria-label="Hear how my name is pronounced (synthetic voice)" title="Hear how my name is pronounced (synthetic voice)">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11" fill="none"/></svg>
+      <svg viewBox="3 4.5 18 15" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11" fill="none"/></svg>
     </button>
     <audio class="spoken" src="{{audio}}" preload="none"></audio>
     <script>

@@ -3,11 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-vGkb3WWHUdIrE9+FDtuVjAzfj5fE9KlTu8yK7w/+5F4=' 'sha256-4ZXt0/C/6iLWGoeR2AqokR4WL9cQ/P6HWKIhv0NooHQ='; style-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ShtKPYkYlBqvhvLSJfXdTpwlthEtzv0dYFSBlPiq/nk=' 'sha256-9kihPplQNPEFzjs9Ykj+0ZTOSqOOsRcXtvMEkUoHZU8='; style-src 'unsafe-inline'; img-src data:; font-src data:; base-uri 'none'; form-action 'none'">
 <title>Gianluca Gabrielli – Security engineer at SUSE</title>
 <meta name="description" content="Personal site of Gianluca Gabrielli, security engineer at SUSE, based in San Benedetto del Tronto, Italy.">
-<meta name="color-scheme" content="light">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23F5F0E6'/%3E%3Cpath d='M5 25.5h22' stroke='%231B1A17' stroke-width='1.5'/%3E%3Cpath d='M9 25.5v-4M16 25.5v-6M23 25.5v-4' stroke='%231B1A17' stroke-width='1.5'/%3E%3Ctext x='16' y='17' text-anchor='middle' font-family='Georgia,serif' font-size='18' fill='%23B3381C'%3EG%3C/text%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23F5F0E6'/%3E%3Cpath d='M5 25.5h22M9 25.5v-4M16 25.5v-6M23 25.5v-4' stroke='%231B1A17' stroke-width='1.5'/%3E%3Ctext x='16' y='17' text-anchor='middle' font-family='Georgia,serif' font-size='18' fill='%23B3381C'%3EG%3C/text%3E%3C/svg%3E">
 <style>
 @font-face { font-family: "Newsreader"; font-style: normal; font-weight: 400; src: url({{font:newsreader-400}}) format("woff2"); font-display: swap }
 @font-face { font-family: "Newsreader"; font-style: italic; font-weight: 400; src: url({{font:newsreader-400-italic}}) format("woff2"); font-display: swap }
@@ -24,15 +23,9 @@
   --serif: "Newsreader", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
   --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
   --label: max(11px, 0.72rem);
-  --gutter: 1.5rem;
-  color-scheme: light;
 }
 
 *, *::before, *::after { box-sizing: border-box }
-
-/* what carries the hidden attribute is never shown, whatever another rule says.
-   The email address in the footer depends on it: see the comment there. */
-[hidden] { display: none !important }
 
 html {
   background: var(--paper);
@@ -41,23 +34,24 @@ html {
 }
 
 body {
-  margin: 0;
-  background: var(--paper);
+  box-sizing: content-box;                    /* the one exception: 70rem is the width of the text */
+  max-width: 70rem;
+  margin: 0 auto;
+  padding: 2.25rem 1.5rem 2.5rem;
   color: var(--ink);
   font: 400 1.0625rem/1.5 var(--serif);
-  font-synthesis: none;
-  font-kerning: normal;
-  text-rendering: optimizeLegibility;
+  text-wrap: pretty;
+  overflow-wrap: break-word;                  /* when a reader's large text leaves a word no room, it breaks instead of widening the page */
 }
 
 ::selection { background: var(--accent); color: var(--paper) }
 
 p, h1, h2, h3, ol, ul, figure, blockquote { margin: 0; padding: 0 }
 ol, ul { list-style: none }
+.nb { white-space: nowrap }                   /* words that stay together on one line */
 
 a {
   color: var(--accent);
-  text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;
   text-decoration-color: color-mix(in srgb, var(--accent) 55%, transparent);
@@ -66,238 +60,188 @@ a:hover { text-decoration-color: currentColor }
 a:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 3px;
-  border-radius: 1px;
+  border-radius: 1px;                         /* rounds the corners of the outline */
   text-decoration-color: transparent;
-}
-
-.page {
-  max-width: calc(70rem + 2 * var(--gutter));
-  margin: 0 auto;
-  padding: 2.25rem var(--gutter) 2.5rem;
 }
 
 /* ---------- small mono labels ---------- */
 
-h2, .role, .when, .years, .span i {
+h2, .role, .when, .years, .bracket span {
   font-family: var(--mono);
   font-weight: 400;
   font-size: var(--label);
   line-height: 1.45;
 }
-h2 {
-  letter-spacing: 0.11em;
-  text-transform: uppercase;
-  margin-bottom: 0.85rem;
-}
+h2, .role { letter-spacing: 0.1em; text-transform: uppercase }
+h2 { margin-bottom: 0.7rem }
 
 /* ---------- name and role ---------- */
 
 h1 {
   font-weight: 400;
-  font-size: clamp(2.4rem, 11.4vw, 4.25rem);
+  font-size: clamp(2.3rem, 11.4vw, 4.75rem);
   line-height: 1;
   letter-spacing: -0.022em;
   margin-left: -0.035em;
 }
-.role {
-  margin-top: 1rem;
-  letter-spacing: 0.09em;
-  text-transform: uppercase;
-  line-height: 1.7;
-}
-.role span { display: block }
-.role .sep { display: none }
+.role { margin-top: 1rem }
+.role .sep { color: var(--accent); padding: 0 0.4em }
 
 /* ---------- photo and intro ---------- */
 
-.about { margin-top: 1.5rem }
+.about { margin-top: 1.6rem }
 
-.portrait {
-  position: relative;
-  aspect-ratio: 1 / 1;
-  background: var(--rule);
-  overflow: hidden;
-}
+.portrait { position: relative }
 .portrait img {
   position: absolute;
-  inset: 0;
-  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: 50% 28%;
-  filter: grayscale(0.38) sepia(0.16) contrast(1.02) brightness(1.02);
+  filter: grayscale(0.38) sepia(0.16);
 }
 
-.intro { margin-top: 1.5rem }
-.intro p {
-  font-size: 1.125rem;
-  line-height: 1.5;
-  margin-bottom: 0.85rem;
-  text-wrap: pretty;
-}
+.intro > * + * { margin-top: 0.85rem }
+.intro p { font-size: 1.125rem }
 .intro .lead {
   font-size: 1.5rem;
   line-height: 1.22;
-  letter-spacing: -0.008em;
-  margin-bottom: 0.9rem;
   text-wrap: balance;
+  text-box: trim-start cap alphabetic;
 }
-.intro .cue { margin-bottom: 0.7rem }
 .intro blockquote {
-  margin: 0 0 0.9rem;
   padding-left: 1.15rem;
   border-left: 1px solid var(--accent);
-}
-.intro blockquote p {
   font-style: italic;
   font-size: 1.3rem;
   line-height: 1.34;
-  margin: 0;
   text-indent: -0.42em;
-  text-wrap: pretty;
 }
-.nb { white-space: nowrap }
-.intro > p:last-child { margin-bottom: 0 }
-@supports (text-box: trim-start cap alphabetic) {
-  .intro .lead { text-box: trim-start cap alphabetic }
-  .intro > p:last-child { text-box: trim-end text alphabetic }
-}
+.intro > p:last-child { text-box: trim-end text alphabetic }
 
 /* ---------- sections ---------- */
 
 .career, .block, footer {
+  margin-top: 2.25rem;
   border-top: 1px solid var(--rule);
   padding-top: 0.8rem;
 }
-.career { margin-top: 2.5rem }
 
 /* ---------- the ruler ----------
    Every position derives from --total (months on the track, set on the
-   element and raised to the current month by the script inside the track)
+   section and raised to the current month by the script after the ruler)
    and, per period, from --a (start month) and --n (months). */
 
-.track {
+.career {
   --jan: 8;                                   /* months from the start of the track (May 2015) to the first January */
   --u: calc(100% / var(--total));             /* one month */
-  container: track / inline-size;
 }
-.ruler { margin-top: 0.4rem }
+.ruler { padding-top: 0.4rem }
 
 /* year labels: the first marks the start of the track, the last is "now" at
    its end, every other one is centred on its January tick, twelve months
    after the one before. A label that would touch "now", or fall past the end
    of the track, wraps onto a second line and is cut off.
+   The second label (2016) comes eight months after the first, too close to
+   it on most screens and, as the track grows, on all: it never shows.
+   Small screens have no room for every year: phones show every fourth label,
+   tablets every second, both counted from the second, which stays hidden.
    Checked month by month from 360px to 1920px: the labels that show keep
-   clear of each other until the end of 2046. They get tight on phones and
-   around 1000px from about 2042 and would touch there from 2048; by then
-   the thinning further down (every third label on phones, every second on
-   tablets, all of them from 1000px) needs a wider step. */
+   clear of each other until 2044. */
 .years {
   --lab: 5ch;                                 /* the box of one label */
   --end: 4.5ch;                               /* room kept for "now" */
-  --yu: calc((100% + var(--end)) / var(--total));
+  --yu: calc((100% + var(--end)) / var(--total));   /* one month, as --u: here 100% is the width less --end */
   position: relative;
   display: flex;
   flex-wrap: wrap;
-  align-content: flex-start;
   height: 1.5em;
   overflow: hidden;
   padding-right: var(--end);
   color: var(--muted);
 }
 .years span {
-  flex: none;
   width: var(--lab);
   margin-left: calc(12 * var(--yu) - var(--lab));
   text-align: center;
-  white-space: nowrap;
-  visibility: hidden;
 }
 .years span:first-child { margin-left: 0; text-align: left }
-.years span:nth-child(2) { margin-left: calc(var(--jan) * var(--yu) - 1.5 * var(--lab)) }
-/* The first label is flush left, not centred on a tick, so as the years add up
-   the next label on the line comes close to it. Whichever of the three after
-   it would stand less than 1.5ch away (its tick less than 7.5ch from the start:
-   4ch for the first label, 1.5ch of air, 2ch for half its own text) is pushed
-   below the line, where it is cut off. The large factor makes the margin jump
-   from 0 to 3em; round() turns it into an exact step where it is supported. */
-.years span:nth-child(2) { margin-top: clamp(0px, (7.5ch - var(--jan) * var(--yu)) * 10000000, 3em); margin-top: round(up, clamp(0px, (7.5ch - var(--jan) * var(--yu)) * 10000000, 3em), 3em) }
-.years span:nth-child(3) { margin-top: clamp(0px, (7.5ch - (var(--jan) + 12) * var(--yu)) * 10000000, 3em); margin-top: round(up, clamp(0px, (7.5ch - (var(--jan) + 12) * var(--yu)) * 10000000, 3em), 3em) }
-.years span:nth-child(4) { margin-top: clamp(0px, (7.5ch - (var(--jan) + 24) * var(--yu)) * 10000000, 3em); margin-top: round(up, clamp(0px, (7.5ch - (var(--jan) + 24) * var(--yu)) * 10000000, 3em), 3em) }
+.years span:nth-child(2) { margin-left: calc(var(--jan) * var(--yu) - 1.5 * var(--lab)); visibility: hidden }
 .years span:last-child {
   position: absolute;
   right: 0;
-  top: 0;
   width: auto;
-  margin: 0;
 }
-.years span:nth-child(3n+1), .years span:last-child { visibility: visible }
+@media screen and (max-width: 559.98px) {
+  .years span:not(:first-child, :nth-child(4n+2), :last-child) { visibility: hidden }
+}
+@media screen and (min-width: 560px) and (max-width: 999.98px) {
+  .years span:not(:first-child, :nth-child(even), :last-child) { visibility: hidden }
+}
 
 /* ticks: three repeating gradients sized from --total, a long one at each
-   January, a middle one at each July, a short one at each month */
+   January, a middle one at each July, a short one at each month. The 0.02px
+   makes a tick that falls on half a pixel round up, like the edge of the
+   bracket under it. */
 .axis {
   --j: calc(var(--jan) * var(--u) + 0.02px);
-  --yr: repeating-linear-gradient(90deg, var(--ink) var(--j), var(--ink) calc(var(--j) + 1px), transparent calc(var(--j) + 1px), transparent calc(var(--j) + 12 * var(--u)));
-  --hy: repeating-linear-gradient(90deg, var(--ink) var(--j), var(--ink) calc(var(--j) + 1px), transparent calc(var(--j) + 1px), transparent calc(var(--j) + 6 * var(--u)));
-  --mo: repeating-linear-gradient(90deg, var(--tick) 0.02px, var(--tick) 1.02px, transparent 1.02px, transparent calc(var(--u) + 0.02px));
+  --yr: repeating-linear-gradient(90deg, var(--ink) var(--j) calc(var(--j) + 1px), transparent 0 calc(var(--j) + 12 * var(--u)));
+  --hy: repeating-linear-gradient(90deg, var(--ink) var(--j) calc(var(--j) + 1px), transparent 0 calc(var(--j) + 6 * var(--u)));
+  --mo: repeating-linear-gradient(90deg, var(--tick) 0.02px 1.02px, transparent 0 calc(var(--u) + 0.02px));
   height: 13px;
   border: solid var(--ink);
   border-width: 0 1px 1px;
   background: no-repeat border-box;
-  background-image: var(--yr);
+  background-image: var(--yr), var(--hy), var(--mo);
   background-position: 0 100%;
   background-size: 100% 100%, 100% 8px, 100% 5px;
   -webkit-print-color-adjust: exact;
   print-color-adjust: exact;                  /* the ticks are backgrounds: keep them on paper */
 }
-/* Below 700px there are no month ticks, and a January or July tick that falls
-   within a few pixels of the end of the ruler would read as a doubled border:
-   there the ticks stop 6px before the end. */
 @media screen and (max-width: 699.98px) {
-  .axis { padding-right: 6px; background-clip: content-box }
+  .axis {
+    background-image: var(--yr), var(--hy);   /* no room for the month ticks */
+    padding-right: 6px;
+    background-clip: content-box;             /* nor for a tick right before the end line: the ticks stop 6px short of it */
+  }
 }
 
 /* ---------- the periods: a bracket on the ruler, an entry below ---------- */
 
 .periods {
-  --gap: 1.5rem;                              /* from the brackets to the entries */
   position: relative;
-  padding-top: calc(24px + var(--gap));
+  padding-top: calc(24px + 1.5rem);           /* the brackets, then the gap to the entries */
   display: grid;
-  row-gap: 1.25rem;
+  row-gap: 1.5rem;
   counter-reset: period;
 }
 .periods li { counter-increment: period }
 .periods li:last-child { --n: calc(var(--total) - var(--a)) }
 
-.span {
-  container: span / inline-size;
+.bracket {
+  container: bracket / inline-size;
   position: absolute;
   top: 11px;
-  left: calc(var(--a) * var(--u) + 2px);
-  width: calc(var(--n) * var(--u) - 4px);
+  left: calc(var(--a) * var(--u));
+  width: calc(var(--n) * var(--u) - 4px);     /* 4px of air before the next bracket */
   height: 9px;
   display: flex;
   align-items: center;
   border: solid;
   border-width: 0 1px;
-  color: var(--ink);
 }
-.span::before, .span::after {
+.bracket::before, .bracket::after {
   content: "";
   flex: 1 1 0;
   border-top: 1px solid;
 }
-.periods li:first-child .span { left: 0; width: calc(var(--n) * var(--u) - 2px) }
-.periods li:last-child .span {
-  left: min(calc(var(--a) * var(--u) + 2px), calc(100% - 1px));
+.periods li:last-child .bracket {
   right: 0;
   width: auto;
   border-right-width: 0;
   color: var(--accent);
 }
-.periods li:last-child .span::before, .periods li:last-child .span::after { border-top-width: 2px }
+.periods li:last-child .bracket::before, .periods li:last-child .bracket::after { border-top-width: 2px }
 .periods li:last-child::after {               /* the arrow tip at the end of the track */
   content: "";
   position: absolute;
@@ -309,39 +253,31 @@ h1 {
   border-width: 1px 1px 0 0;
   transform: rotate(45deg);
 }
-.span i {
-  flex: none;
-  font-style: normal;
-  line-height: 17px;
-  padding: 0 0.3em;
-}
-.span i::before { content: counter(period) }
+.bracket span { padding: 0 0.5em }
+.bracket span::before { content: counter(period) }
 /* a bracket too short for its number carries it underneath */
-@container span (width < 2.25rem) {
-  .periods .span i {
+@container bracket (max-width: 2.25rem) {
+  .bracket span {
     position: absolute;
     left: 50%;
     top: 100%;
-    padding: 0;
-    line-height: 15px;
     transform: translateX(-50%);
   }
-  .periods li:last-child .span i { left: auto; right: 0; transform: none }
 }
 
 .when { color: var(--muted); letter-spacing: 0.02em }
-.when .n {
+.periods .when::before {                      /* the number of the entry, the one on its bracket */
+  content: counter(period);
   display: inline-block;
   min-width: 1.9em;
   color: var(--ink);
 }
-.periods li:last-child .when .n { color: var(--accent) }
+.periods li:last-child .when::before { color: var(--accent) }
 .periods h3 {
   font-weight: 500;
   font-size: 1.0625rem;
   line-height: 1.375rem;
   margin-top: 0.3rem;
-  text-wrap: balance;
 }
 .periods .what {
   font-style: italic;
@@ -349,242 +285,113 @@ h1 {
   line-height: 1.375rem;
   color: var(--muted);
   margin-top: 0.1rem;
-  text-wrap: pretty;
 }
 .periods .said {
   font-size: 1rem;
   line-height: 1.45;
   margin-top: 0.45rem;
-  text-wrap: pretty;
 }
 
 /* ---------- lower sections ---------- */
 
-.lower { margin-top: 2.25rem }
-.block + .block, .col + .col { margin-top: 1.9rem }
-.block p, .cv li { text-wrap: pretty }
-.off p { text-wrap: balance }
+.lower { line-height: 1.45 }
+.block p { text-wrap: balance }
 
 .cv li {
   display: grid;
   grid-template-columns: max-content minmax(0, 1fr);
   column-gap: 1.1rem;
   align-items: baseline;
-  font-size: 1.0625rem;
-  line-height: 1.45;
-  overflow-wrap: break-word;                  /* a name kept together may still break when a reader's large text leaves it no room */
 }
 .cv li + li { margin-top: 0.4rem }
-.cv .when { white-space: nowrap }
-.cv .note { grid-column: 1 / -1 }
-.talks .note { margin-bottom: 0.3rem }
-.made .note { margin-top: 0.3rem }   /* the closing line, set a little apart from the dated rows */
+.cv .note { display: block }                  /* a line without a date takes the full width */
+.cv .note + li, .cv li + .note { margin-top: 0.7rem }   /* and stands a little apart from the dated rows */
 
 /* ---------- contact ---------- */
 
-footer { margin-top: 2.25rem }
-footer p { font-size: 1.125rem; line-height: 1.6; text-wrap: balance }
-footer a { overflow-wrap: anywhere; padding: 0.22em 0 }
-.mail { overflow-wrap: anywhere }   /* nothing in the current email address invites a line break (it has no hyphen),
-                                      so it stays on one line; like the links, it may break as a last resort, when
-                                      a reader's large text leaves no room for it, instead of pushing the page
-                                      wider than the screen */
+footer p { font-size: 1.125rem; text-wrap: balance }
 
-/* ---------- wide phones: the stacked portrait stops growing ---------- */
+/* ---------- phones: the role on two lines, a square portrait above the text ---------- */
 
-@media screen and (min-width: 464px) and (max-width: 559.98px) {
-  .portrait { aspect-ratio: auto; height: 26rem; max-height: none }
+@media screen and (max-width: 559.98px) {
+  .role { line-height: 1.7 }
+  .role span { display: block }
+  .role .sep { display: none }
+  .portrait { aspect-ratio: 1; margin-bottom: 1.5rem }
 }
 
 /* ---------- from large phones up: the portrait is set into the letter ---------- */
 
 @media screen and (min-width: 560px) and (max-width: 999.98px) {
-  .role span { display: inline }
-  .role .sep { display: inline; color: var(--accent); padding: 0 0.35em }
-  .about { margin-top: 1.75rem; display: flow-root }
   .portrait {
     float: left;
-    width: clamp(12rem, 35vw, 15.5rem);
+    width: min(35vw, 15.5rem);
     aspect-ratio: 4 / 5;
-    margin: 0.4rem 1.5rem 0.8rem 0;
+    margin: 0 1.5rem 0.8rem 0;                /* its top meets the capitals of the lead */
   }
-  .intro { margin-top: 0 }
-  .intro blockquote { clear: left }
-  .span i { padding: 0 0.5em }
-  .years span:nth-child(n) { visibility: hidden }
-  .years span:nth-child(odd), .years span:last-child { visibility: visible }
-  .axis { background-image: var(--yr), var(--hy) }
-  footer a { padding: 0 }
+  .intro p:has(+ blockquote), .intro blockquote { clear: left }   /* the quote starts under the portrait, and takes the line that introduces it along */
 }
 
 @media screen and (min-width: 700px) and (max-width: 999.98px) {
-  :root { --gutter: 2.5rem }
-  .page { padding-top: 3rem; padding-bottom: 3rem }
-  h1 { font-size: 4.75rem }
-  .about { margin-top: 1.9rem }
-  .portrait { margin: 0.4rem 2.25rem 1rem 0 }
+  body { padding: 3rem 2.5rem }
   .intro .lead { font-size: 1.7rem }
-  .axis { background-image: var(--yr), var(--hy), var(--mo) }
-  .periods { grid-template-columns: 1fr 1fr; column-gap: 2.5rem; row-gap: 1.5rem }
-}
-
-/* from 680px the portrait stands beside the lead and the first two paragraphs
-   and ends with them; the grandfather passage runs full width beneath */
-
-@supports (grid-template-rows: subgrid) {
-  @media screen and (min-width: 680px) and (max-width: 999.98px) {
-    .about {
-      display: grid;
-      grid-template-columns: clamp(12rem, 35vw, 15.5rem) minmax(0, 1fr);
-      grid-template-rows: repeat(6, auto);
-      column-gap: 1.5rem;
-    }
-    .portrait {
-      float: none;
-      grid-area: 1 / 1 / 4 / 2;
-      width: auto;
-      aspect-ratio: auto;
-      margin: 0;
-    }
-    .intro {
-      grid-area: 1 / 1 / -1 / -1;
-      display: grid;
-      grid-template-columns: subgrid;
-      grid-template-rows: subgrid;
-    }
-    .intro > * { grid-column: 2 }
-    .intro > :nth-child(3) { margin-bottom: 0 }
-    .intro > :nth-child(n+4) { grid-column: 1 / -1 }
-    .intro .cue { margin-top: 1.1rem }
-    .intro blockquote { clear: none }
-  }
-  @media screen and (min-width: 700px) and (max-width: 999.98px) {
-    .about { column-gap: 2.25rem }
-    .portrait { margin: 0 }
-  }
-  /* just below the desktop layout the text is short: the quote stays beside the portrait too */
-  @media screen and (min-width: 900px) and (max-width: 999.98px) {
-    .portrait { grid-row-end: 6 }
-    .intro > :nth-child(3) { margin-bottom: 0.85rem }
-    .intro > :nth-child(-n+5) { grid-column: 2 }
-    .intro .cue { margin-top: 0 }
-    .intro blockquote { margin-bottom: 0 }
-    .intro > :nth-child(6) { margin-top: 1.1rem }
-  }
-  @supports (text-box: trim-start cap alphabetic) {
-    @media screen and (min-width: 680px) and (max-width: 899.98px) {
-      .intro > :nth-child(3) { text-box: trim-end text alphabetic }
-      .intro .cue { margin-top: 1.4rem }
-    }
-  }
-  @supports not (text-box: trim-start cap alphabetic) {
-    @media screen and (min-width: 680px) and (max-width: 999.98px) {
-      .portrait { margin-top: 0.45rem }
-    }
-  }
+  .periods { grid-template-columns: 1fr 1fr; column-gap: 2.5rem }
 }
 
 /* ---------- desktop and print: two columns on one axis ---------- */
 
 @media print, screen and (min-width: 1000px) {
-  :root { --gutter: 3rem }
-  .page { padding-top: 3rem; padding-bottom: 2rem }
-  h2 { margin-bottom: 0.7rem }
-
+  html { font-size: clamp(93.75%, 1.112vw, 100%) }   /* 15px in a window up to 1350px wide, 16px from 1440px */
+  body { padding: 3rem 3rem 2rem }
   h1 { font-size: 5.75rem; line-height: 0.96 }
-  .role { margin-top: 1.05rem; font-size: max(11px, 0.8rem); line-height: 1.45 }
-  .role span { display: inline }
-  .role .sep { display: inline; color: var(--accent); padding: 0 0.45em }
 
-  .about {
-    margin-top: 1.6rem;
+  .about, .lower, footer {
     display: grid;
     grid-template-columns: 22.5rem minmax(0, 1fr);
     column-gap: 3.75rem;
   }
-  .portrait { aspect-ratio: auto; min-height: 18rem }
-  .intro { margin-top: 0; max-width: 43.5rem }
-  .intro p { margin-bottom: 0.8rem }
-  .intro .lead { font-size: 2rem; line-height: 1.18; margin-bottom: 1rem }
-  .intro .cue { margin-bottom: 0.7rem }
-  .intro blockquote { margin-bottom: 0.9rem; padding-left: 1.4rem }
-  .intro blockquote p { font-size: 1.4375rem; line-height: 1.3 }
+  .intro .lead { font-size: 2rem; line-height: 1.18 }
+  .intro blockquote { padding-left: 1.4rem; font-size: 1.4375rem; line-height: 1.3 }
 
-  .career { margin-top: 2rem }
-  .span i { padding: 0 0.5em }
-  .years span:nth-child(n) { visibility: visible }
-  .axis { background-image: var(--yr), var(--hy), var(--mo) }
+  .career, .block, footer { margin-top: 1.9rem }
 
-  .lower {
-    margin-top: 1.9rem;
-    display: grid;
-    grid-template-columns: 22.5rem minmax(0, 1fr);
-    column-gap: 3.75rem;
-  }
-  .col { display: flex; flex-direction: column; justify-content: space-between }   /* both columns end on one line */
-  .col + .col { margin-top: 0; order: -1 }   /* second in the file and on a phone, under the photo here */
-  .block + .block { margin-top: 1.5rem }
-  .off p { font-size: 1rem; line-height: 1.45 }
+  /* the entries under the ruler share one row: a column grows with the
+     length of its period and never gets narrower than 12rem. The basis is
+     below that minimum so that more of the row is shared out by length. */
+  .periods { display: flex; flex-wrap: wrap; column-gap: 1.75rem }
+  .periods li { flex: var(--n) 1 9rem; min-width: 12rem }
+  .periods .what .line { display: block }     /* three lines of heading and role in every entry, so the sentences start level */
+
+  .lower { font-size: 1rem }
+  .col { display: grid; align-content: space-between }   /* both columns end on one line */
+  .col + .col { order: -1 }   /* second in the file and on a phone, under the photo here */
   /* here the lists share one date column; any wider and the longest talk takes a third line in the narrow column */
-  .cv li { grid-template-columns: 4.25rem minmax(0, 1fr); column-gap: 0; font-size: 1rem; line-height: 1.45 }
+  .cv li { grid-template-columns: 4.25rem minmax(0, 1fr); column-gap: 0 }
   .cv li + li { margin-top: 0.25rem }
-  .talks .note { margin-bottom: 0.35rem }
 
-  footer {
-    margin-top: 1.8rem;
-    display: grid;
-    grid-template-columns: 22.5rem minmax(0, 1fr);
-    column-gap: 3.75rem;
-    align-items: baseline;
-  }
+  footer { align-items: baseline }
   footer h2 { margin-bottom: 0 }
-  footer p { font-size: 1.125rem; line-height: 1.5 }
-  footer a { padding: 0 }
 }
 
-/* the entries under the ruler. Up to four share one row: a column grows with
-   the length of its period and never gets narrower than 12rem. From five on
-   they keep one row while each can have its 12rem (5 x 12rem + 4 x 1.75rem =
-   67rem), otherwise they run three to a row in equal columns. */
-
-@media print, screen and (min-width: 1000px) {
-  .periods {
-    --gap: 1.6rem;
-    display: flex;
-    flex-wrap: wrap;
-    column-gap: 1.75rem;
-    row-gap: 1.5rem;
-  }
-  .periods li { flex: var(--share, var(--n) 1 9rem); min-width: 12rem }
-  .periods .who { min-height: var(--who, 4.225rem) }   /* three lines, so the sentences start level */
-  .periods .what .line { display: block }
-  .periods:has(> li:nth-child(5)) { --who: 5.6rem }     /* five in a row are narrow: four lines */
-  .periods:has(> li:nth-child(6)) { --share: 0 0 calc((100% - 3.5rem) / 3 - 0.1px); --who: 0 }
-  @container track (width < 67rem) {
-    .periods:has(> li:nth-child(5)) { --share: 0 0 calc((100% - 3.5rem) / 3 - 0.1px); --who: 0 }
-  }
+@media screen and (min-width: 1600px) {
+  html { font-size: clamp(100%, 1vw, 112.5%) }       /* a large screen: the page grows with it, to 18px at 1800px */
 }
 
+/* a browser without text-box does not trim the lead to its capitals: the portrait starts a little lower instead */
 @supports not (text-box: trim-start cap alphabetic) {
-  @media print, screen and (min-width: 1000px) {
+  @media print, screen and (min-width: 560px) {
     .portrait { margin-top: 0.45rem }
   }
-}
-@media screen and (min-width: 1000px) {
-  html { font-size: clamp(93.75%, 1.112vw, 100%) }
-}
-@media screen and (min-width: 1600px) {
-  html { font-size: clamp(100%, 1vw, 112.5%) }
 }
 
 /* ---------- motion ---------- */
 
-@media (prefers-reduced-motion: no-preference) {
+@media screen and (prefers-reduced-motion: no-preference) {
   a { transition: text-decoration-color 0.15s ease }
-  .span {
+  .bracket {
     transform-origin: 0 50%;
     animation: draw 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
-    animation-delay: calc(var(--a) / var(--total) * 0.6s + 200ms);
+    animation-delay: calc(var(--a) / var(--total) * 0.6s + 0.2s);
   }
   @keyframes draw {
     from { transform: scaleX(0); opacity: 0 }
@@ -599,13 +406,11 @@ footer a { overflow-wrap: anywhere; padding: 0.22em 0 }
 
 @media print {
   @page { size: A4; margin: 12mm 14mm }
-  :root { --label: 7px; --gutter: 0px; --paper: #fff; --rule: #bbb }
-  html { font-size: 9.4px; background: #fff }
-  body { background: #fff }
-  .page { padding: 0; max-width: 70rem }
+  :root { --label: 7px; --paper: #fff; --rule: #bbb }
+  html { font-size: 9.4px }
+  body { padding: 0 }
   .portrait img { filter: grayscale(0.2) }
-  .span, .periods li:last-child::after { animation: none }
-  .periods li, .block, .cv li, footer { break-inside: avoid }
+  .periods li, .block, footer { break-inside: avoid }
   a { text-decoration: none }
   /* the addresses behind the links, set once as a small table instead of breaking up the text,
      in two columns so that the sheet stays one page */
@@ -639,195 +444,142 @@ footer a { overflow-wrap: anywhere; padding: 0.22em 0 }
 </script>
 </head>
 <body>
-<div class="page">
 
 <header>
   <h1>Gianluca Gabrielli</h1>
-  <p class="role"><span>Security engineer at SUSE</span><span class="sep" aria-hidden="true"> · </span><span>San Benedetto del Tronto, Italy</span></p>
+  <p class="role">Security engineer at SUSE<span class="sep" aria-hidden="true"> · </span><span>San Benedetto del Tronto, Italy</span></p>
 </header>
 
 <main>
 
-  <section class="about" aria-label="Introduction">
-    <figure class="portrait" data-photo>
-      <img src="{{photo}}" alt="Portrait of Gianluca Gabrielli" width="400" height="500">
+  <section class="about">
+    <figure class="portrait">
+      <img src="{{photo}}" alt="Portrait of Gianluca Gabrielli">
     </figure>
-    <div class="intro" data-intro>
+    <div class="intro">
       <p class="lead">Computer fanatic. <span class="nb">The trait</span> I love most about myself is curiosity.</p>
       <p>Thanks to this, from the age of eight I’ve experimented, first, and then studied everything I could about computer science. Its incredible complexity never stops giving us ever-growing opportunity to understand how computers work.</p>
-      <p>It’s obvious that I quickly became addicted to GNU/Linux and open source software: I felt, and still do feel, the need to know exactly what happens inside my <span class="nb">–and maybe your–</span> computer. A never-stop-learning attitude let me improve myself every day.</p>
-      <p class="cue">My grandfather used to say:</p>
-      <blockquote>
-        <p>“If at the end of the day you realize that you’ve learned something new, even a simple thing that a day earlier you didn’t know, then you didn’t waste your day”.</p>
-      </blockquote>
+      <p>It’s obvious that I quickly became addicted to GNU/Linux and open source software: I felt, and still do feel, the need to know exactly what happens inside my –and maybe your– computer. A never-stop-learning attitude let me improve myself every day.</p>
+      <p>My grandfather used to say:</p>
+      <blockquote>“If at the end of the day you realize that you’ve learned something new, even a simple thing that a day earlier you didn’t know, then you didn’t waste your day”.</blockquote>
       <p>Since he’s gone, I’ve been trying to put that into practice and never let a day pass by without having expanded my knowledge. Hopefully, one day I’ll turn into a man <span class="nb">as great as he was.</span></p>
     </div>
   </section>
 
-  <section class="career" aria-labelledby="h-career">
-    <h2 id="h-career">Career</h2>
+  <section class="career" style="--total:140">
+    <h2>Career</h2>
     <!--
       THE CAREER TRACK. It starts in May 2015; a month is one unit.
       Month number of a date = (year - 2015) x 12 + month - 5     (May 2015 = 0, Jan 2021 = 68)
 
-      "now" moves by itself. The script at the head of the track reads the
-      visitor's date, raises --total to the current month and adds the year
-      labels that are missing. It never shortens the track and leaves the
-      periods alone.
-
-      What is written here is the fallback for readers without scripts: the
-      ruler then ends at the committed month. Refresh it whenever the page is
-      edited
-        1. set --total on the track to the number of months from May 2015 to
+      "now" moves by itself: the script after the ruler raises --total to
+      the visitor's current month and adds the year labels that are
+      missing. It never shortens the track and leaves the periods alone.
+      What is written here is the fallback for readers without scripts.
+      Refresh it whenever the page is edited:
+        1. set --total on the section to the number of months from May 2015 to
            the current month, both included: (year - 2015) x 12 + month - 4
-           (December 2026 = 140). The ticks and the last bracket follow.
-        2. if a new year has begun, add one line with it to the list of
-           years, just before "now". A year label that would touch "now" hides
-           itself by rule, so a new year may not show for its first months.
+           (December 2026 = 140).
+        2. if a new year has begun, add it to the list of years, just before
+           "now". A label that would touch "now" hides itself, so a new year
+           may not show for its first months.
 
-      To add a period (always by hand, the script does not know about jobs)
-        1. give the entry that was the last one its length in months, --n
-           (for Jan 2021 to Dec 2026: --n:72), and its closing date.
-        2. copy an entry, put it last, set --a to its start month counted from
-           May 2015 = 0 (Jan 2027 = 140), leave --n out (the last entry runs
-           to the end of the track and takes the accent colour and the arrow),
-           change its number and its text. The spans with class line or nb
-           inside the texts only steer line breaks and are optional.
-      The brackets, their numbers and the layout of the entries need no change.
+      To add a period (by hand, the script does not know about jobs):
+        1. give the entry that was last its length in months, --n (Jan 2021 to
+           Dec 2026: --n:72), and its closing date.
+        2. copy an entry to the end, set --a to its start month (Jan 2027 =
+           140), leave --n out and change its text. The last entry runs to the
+           end of the track and takes the accent colour and the arrow. Then
+           look at the page at a few widths and at the print preview.
 
-      The script below stands at the head of the track, before the ruler, so
-      that the ruler is never drawn at its committed length first and then
-      moved. The page has one other script, after the contact sentence in the
-      footer; the comment there explains it. The Content-Security-Policy at
-      the top of the file allows each of the two by the SHA-256 hash of its
-      exact text, spaces and line breaks included, so after any edit of a
-      script rebuild and run this command. It prints one hash for each script,
-      in the order of the page (the track first, the footer second): put them
-      in script-src, in that order, with a space between them. The last word
-      of the command is the path of the built page; the [<] keeps the command
-      from matching this comment.
-
-      python3 -c "import re,sys,hashlib,base64; [print(chr(39)+'sha256-'+base64.b64encode(hashlib.sha256(s).digest()).decode()+chr(39)) for s in re.findall(rb'[<]script>(.*?)[<]/script>',open(sys.argv[1],'rb').read(),re.S)]" variants/v2-paper.html
-
-      With a wrong hash the browser refuses that script and its part of the
-      page stays as committed. The file must keep LF line endings, or the
-      command and the browser disagree. The script below also stops following
-      the clock twenty years after the committed month, so refresh the
-      fallback above before then.
+      After any edit of a script, even of a space, its hash in the
+      Content-Security-Policy at the top of the file must be renewed:
+      README.md, "Script hashes".
     -->
-    <div class="track" data-track style="--total:140">
-      <script>
-        /* Moves "now" on the career track to the visitor's current month and adds the year
-           labels that are missing. It only ever lengthens the track and touches nothing else. */
-        (function () {
-          try {
-            var track = document.querySelector('[data-track]');
-            var total = parseInt(track.style.getPropertyValue('--total'), 10);   // committed months
-            var date = new Date();
-            var year = date.getFullYear();
-            var n = (year - 2015) * 12 + date.getMonth() - 3;                    // getMonth() is 0 to 11
-            // A clock at or before the committed month changes nothing. One more than
-            // 20 years (240 months) past it is taken as broken and ignored as well.
-            // The test is a negation so that a number that cannot be read stops here too.
-            if (!(n > total && n <= total + 240)) return;
-            track.style.setProperty('--total', n);
-            // The labels come after this script and are not there yet: wait for the whole page.
-            document.addEventListener('DOMContentLoaded', function () {
-              try {
-                var now = track.querySelector('.years').lastElementChild;         // the "now" label
-                var last = parseInt(now.previousElementSibling.textContent, 10);  // last committed year
-                if (!(last >= 2015)) return;
-                for (var y = last + 1; y <= year; y++) {
-                  var label = document.createElement('span');
-                  label.textContent = y;
-                  now.parentNode.insertBefore(label, now);
-                }
-              } catch (e) {}
-            });
-          } catch (e) {}
-        })();
-      </script>
-      <div class="ruler" role="img" aria-label="Timeline from May 2015 to today, with a tick at each January; the periods listed below are marked on it in proportion to their length">
-        <div class="years">
-          <span>2015</span>
-          <span>2016</span>
-          <span>2017</span>
-          <span>2018</span>
-          <span>2019</span>
-          <span>2020</span>
-          <span>2021</span>
-          <span>2022</span>
-          <span>2023</span>
-          <span>2024</span>
-          <span>2025</span>
-          <span>2026</span>
-          <span>now</span>
-        </div>
-        <div class="axis"></div>
+    <div class="ruler" role="img" aria-label="Timeline from May 2015 to today, with a tick at each January; the periods listed below are marked on it in proportion to their length">
+      <div class="years">
+        <span>2015</span>
+        <span>2016</span>
+        <span>2017</span>
+        <span>2018</span>
+        <span>2019</span>
+        <span>2020</span>
+        <span>2021</span>
+        <span>2022</span>
+        <span>2023</span>
+        <span>2024</span>
+        <span>2025</span>
+        <span>2026</span>
+        <span>now</span>
       </div>
-      <ol class="periods">
-        <li style="--a:0;--n:21">
-          <span class="span" aria-hidden="true"><i></i></span>
-          <p class="when"><span class="n">1</span>May 2015 – Jan 2017</p>
-          <div class="who">
-            <h3>National Research Council, Ancona</h3>
-            <p class="what">Software Engineer</p>
-          </div>
-          <p class="said">I built Django applications for sensor data collected on ENI’s offshore platforms, and administered the servers of the Ancona office.</p>
-        </li>
-        <li style="--a:21;--n:38">
-          <span class="span" aria-hidden="true"><i></i></span>
-          <p class="when"><span class="n">2</span>Feb 2017 – Mar 2020</p>
-          <div class="who">
-            <h3>Accenture, Prague</h3>
-            <p class="what">Forensic Investigator, Global Cyber Incident Response Team</p>
-          </div>
-          <p class="said">I handled incidents inside Accenture’s own environment end to end, and worked on forensics, threat hunting and red team operations.</p>
-        </li>
-        <li style="--a:59;--n:9">
-          <span class="span" aria-hidden="true"><i></i></span>
-          <p class="when"><span class="n">3</span>Apr 2020 – Dec 2020</p>
-          <div class="who">
-            <h3>SUSE, Prague</h3>
-            <p class="what">Cybersecurity Design <span class="nb">&amp; Engineering</span></p>
-          </div>
-          <p class="said">I worked on the security of SUSE’s infrastructure and of its build and release systems.</p>
-        </li>
-        <li style="--a:68">
-          <span class="span" aria-hidden="true"><i></i></span>
-          <p class="when"><span class="n">4</span>Jan 2021 – now</p>
-          <div class="who">
-            <h3>SUSE, Italy</h3>
-            <p class="what">Software Security Engineer, <span class="line">Linux Security Team</span></p>
-          </div>
-          <p class="said">I triage, analyze and patch vulnerabilities before they ship, harden packaging and defaults, audit build pipelines, and act as product owner for a team of developers building internal automation platforms.</p>
-        </li>
-      </ol>
+      <div class="axis"></div>
     </div>
+    <script>
+      /* Moves "now" on the career track to the visitor's current month and adds the year
+         labels that are missing. It only ever lengthens the track and touches nothing else. */
+      {
+        const track = document.querySelector('.career');
+        const now = track.querySelector('.years').lastElementChild;           // the "now" label
+        const date = new Date();
+        const year = date.getFullYear();
+        const total = (year - 2015) * 12 + date.getMonth() - 3;               // getMonth() is 0 to 11
+        if (total > parseInt(track.style.getPropertyValue('--total'), 10)) {  // later than the committed month
+          track.style.setProperty('--total', total);
+          for (let y = parseInt(now.previousElementSibling.textContent, 10) + 1; y <= year; y++) {
+            const label = document.createElement('span');
+            label.textContent = y;
+            now.before(label);
+          }
+        }
+      }
+    </script>
+    <ol class="periods">
+      <li style="--a:0;--n:21">
+        <span class="bracket" aria-hidden="true"><span></span></span>
+        <p class="when">May 2015 – Jan 2017</p>
+        <h3>National Research Council, Ancona</h3>
+        <p class="what">Software Engineer</p>
+        <p class="said">I built Django applications for sensor data collected on ENI’s offshore platforms, and administered the servers of the Ancona office.</p>
+      </li>
+      <li style="--a:21;--n:38">
+        <span class="bracket" aria-hidden="true"><span></span></span>
+        <p class="when">Feb 2017 – Mar 2020</p>
+        <h3>Accenture, Prague</h3>
+        <p class="what">Forensic Investigator, Global Cyber Incident Response Team</p>
+        <p class="said">I handled incidents inside Accenture’s own environment end to end, and worked on forensics, threat hunting and red team operations.</p>
+      </li>
+      <li style="--a:59;--n:9">
+        <span class="bracket" aria-hidden="true"><span></span></span>
+        <p class="when">Apr 2020 – Dec 2020</p>
+        <h3>SUSE, Prague</h3>
+        <p class="what">Cybersecurity Design <span class="nb">&amp; Engineering</span></p>
+        <p class="said">I worked on the security of SUSE’s infrastructure and of its build and release systems.</p>
+      </li>
+      <li style="--a:68">
+        <span class="bracket" aria-hidden="true"><span></span></span>
+        <p class="when">Jan 2021 – now</p>
+        <h3>SUSE, Italy</h3>
+        <p class="what">Software Security Engineer, <span class="line">Linux Security Team</span></p>
+        <p class="said">I triage, analyze and patch vulnerabilities before they ship, harden packaging and defaults, audit build pipelines, and act as product owner for a team of developers building internal automation platforms.</p>
+      </li>
+    </ol>
   </section>
 
-  <!--
-    THINGS I MAKE. To add a thing, copy a dated row and put it in its place,
-    newest first: the year it started and one sentence in the past tense,
-    with no status and no forecast, so that it stays true when nobody edits
-    this file. The closing line without a year stays last. A new link also
-    goes into the list of addresses in the print style sheet, into
-    ALLOWED_LINKS in tools/check.cjs and into CONTENT.md. After adding a row,
-    check in the print preview that the page still fits on one A4 sheet: it
-    has little height to spare.
-  -->
   <div class="lower">
     <div class="col">
-      <section class="block" aria-labelledby="h-made">
-        <h2 id="h-made">Things I make</h2>
-        <ul class="cv made">
+      <section class="block">
+        <h2>Things I make</h2>
+        <!-- To add a thing, copy a dated row, newest first; CONTENT.md says how the sentence is written.
+             A new link also goes into the list of addresses in the print style sheet and into CONTENT.md.
+             In print the page must still fit on one A4 sheet, and it has little height to spare: the checker counts the sheets. -->
+        <ul class="cv">
           <li><span class="when">2026</span><span>I conceived Sentinel, an open-source platform for security-update management (<a href="https://github.com/vulnwatch/sentinel">backend</a>,&nbsp;<a href="https://github.com/vulnwatch/sentinel-aura">web&nbsp;UI</a>), for the SUSE Security Team, and started building it alone with LLM coding agents, working spec-first inside an agent harness I designed.</span></li>
           <li><span class="when">2021</span><span>I wrote <a href="https://github.com/StayPirate/secbox">secbox</a>, an open-source containerized toolbox, to give the SUSE Security Team a ready-made setup for its daily work.</span></li>
-          <li><span class="note">I’ve also sent fixes upstream to open-source projects I use: RedBeat, KeePassXC, rss2email and <span class="nb">SUSE’s osc-tiny.</span></span></li>
+          <li class="note">I’ve also sent fixes upstream to open-source projects I use: RedBeat, KeePassXC, rss2email and <span class="nb">SUSE’s osc-tiny.</span></li>
         </ul>
       </section>
-      <section class="block" aria-labelledby="h-cred">
-        <h2 id="h-cred">Credentials</h2>
+      <section class="block">
+        <h2>Credentials</h2>
         <ul class="cv">
           <li><span class="when">2019</span><span><a href="https://www.credly.com/badges/ac1af443-7234-426d-983b-642537c58651">GIAC Certified Incident Handler (GCIH)</a></span></li>
           <li><span class="when">2018</span><span><a href="https://www.credly.com/badges/d7cb9424-5395-4c30-81c9-15d90d4b497b">GIAC Penetration Tester (GPEN)</a></span></li>
@@ -838,18 +590,18 @@ footer a { overflow-wrap: anywhere; padding: 0.22em 0 }
       </section>
     </div>
     <div class="col">
-      <section class="block" aria-labelledby="h-comm">
-        <h2 id="h-comm">Community and talks</h2>
-        <ul class="cv talks">
-          <li><span class="note">I founded HackLab Ancona in 2016 and CameLUG, the Camerino Linux User Group, in 2013. I joined GLM, the Macerata Linux User Group, in 2012 and gave talks there.</span></li>
+      <section class="block">
+        <h2>Community and talks</h2>
+        <ul class="cv">
+          <li class="note">I founded HackLab Ancona in 2016 and CameLUG, the Camerino Linux User Group, in 2013. I joined GLM, the Macerata Linux User Group, in 2012 and gave talks there.</li>
           <li><span class="when">Dec 2016</span><span>My thesis research, University of Macerata (European Cyber Security Month)</span></li>
           <li><span class="when">Apr 2016</span><span>Bitcoin internals, University of Macerata</span></li>
           <li><span class="when">Oct 2014</span><span>OTR messaging, ITIS “A.&nbsp;Merloni” (<a href="https://gianlu.ca/static/OTR.odp">slides</a>, <a href="https://www.youtube.com/watch?v=mRxApokOMTo&amp;t=180s">video</a>)</span></li>
           <li><span class="when">May 2014</span><span>Tor hidden services, University of Camerino (<a href="https://www.youtube.com/watch?v=eOXp0BwMpQQ">TV report</a>)</span></li>
         </ul>
       </section>
-      <section class="block off" aria-labelledby="h-off">
-        <h2 id="h-off">Off duty</h2>
+      <section class="block">
+        <h2>Off duty</h2>
         <p>Off duty you’ll find me 3D printing, repairing things at my workbench, or playing board games from <a href="https://boardgamegeek.com/collection/user/crazybyte">my collection</a>.</p>
       </section>
     </div>
@@ -860,65 +612,31 @@ footer a { overflow-wrap: anywhere; padding: 0.22em 0 }
 <footer>
   <h2>Contact</h2>
   <!--
-    THE EMAIL ADDRESS. This file is public, and so is the repository it lives
-    in, so the address is never written in one piece: not here, not in a link,
-    not in the structured data in the head, not in a comment, and the part
-    before the at sign is written once on this page, in the sentence below.
-    Programs that collect addresses for spam read the source of a page; most
-    run no script and apply no style sheet.
-
-    In the sentence below the address is plain text in three pieces: the part
-    before the at sign in [data-u], the at sign, the domain in [data-d]. The
-    piece between them carries the hidden attribute: no browser shows it,
-    selects it, copies it, prints it or reads it aloud, so a visitor gets the
-    real address. A program that strips the tags gets the words in square
-    brackets in the middle, and no address. Those words also tell a person
-    whose reader shows hidden text what to do, so keep them meaningful. Keep
-    the brackets, and keep them square: without brackets the pieces run
-    together again once spaces are dropped, and round ones make a comment in
-    the syntax of mail addresses, which a mail parser skips, so that it would
-    return the real address. Keep the full stop before the closing bracket: a
-    program that deletes the brackets then gets a first part that ends in a
-    dot, which is no address at all, instead of an address that may be
-    somebody else's. The hidden piece stands before the at sign, never after
-    it: there it would turn the domain into somebody else's.
-
-    The script after the sentence turns that text into a link that opens the
-    visitor's mail program. It reads the two parts from the sentence, so its
-    text holds no address and stays the same when the address changes. Without
-    scripts the address stays readable text, which is the fallback.
-
-    The class nb only keeps "or find me on" on one line, so that a narrow
-    screen does not leave "or" alone after the address.
-
+    THE EMAIL ADDRESS is never written in one piece, here or in any other file
+    of this public repository: README.md, "Email address", says why and how.
+    In the sentence below it is plain text in three pieces: the part before
+    the at sign in [data-u], the at sign, the domain in [data-d]. The hidden
+    piece between them is deliberate in its words, its square brackets, its
+    full stop and its place before the at sign: leave it as it is. The script
+    after the sentence joins the pieces into a link; without scripts the
+    address stays readable text.
     To change the address, edit the text of [data-u] and [data-d] here, then
-    the two other places listed in README.md (the copy deck and the checker).
-    No hash changes. An address with a hyphen may break across lines at the
-    hyphen; README.md says what to do then. After an edit of the script
-    itself, follow the note on hashes in the comment above the career track.
+    the copy deck as README.md says. No hash changes.
   -->
-  <p>Write to me at <span class="mail" data-mail><span data-u>gianluca.gabrielli</span><span hidden> [remove this.] </span>@<span data-d>pm.me</span></span>, <span class="nb">or find me on</span> <a href="https://linkedin.com/in/gianlucagabrielli">LinkedIn</a> and <a href="https://github.com/StayPirate">GitHub</a>.</p>
+  <p>Write to me at <span data-mail><span data-u>gianluca.gabrielli</span><span hidden> [remove this.] </span>@<span data-d>pm.me</span></span>, or find me on <a href="https://linkedin.com/in/gianlucagabrielli">LinkedIn</a> and <a href="https://github.com/StayPirate">GitHub</a>.</p>
   <script>
     /* Turns the address in the sentence above into a link that opens the mail program.
        The two parts are read from the page, so there is no address in this text and it
        needs no change when the address does. It touches nothing else. */
-    (function () {
-      try {
-        var mail = document.querySelector('[data-mail]');
-        var user = mail.querySelector('[data-u]').textContent;
-        var host = mail.querySelector('[data-d]').textContent;
-        if (!user || !host) return;
-        var address = user + '@' + host;
-        var link = document.createElement('a');
-        link.setAttribute('href', 'mail' + 'to:' + address);   // the scheme is in two pieces as well, so this page does not hold it whole
-        link.textContent = address;
-        mail.textContent = '';
-        mail.appendChild(link);
-      } catch (e) {}
-    })();
+    {
+      const mail = document.querySelector('[data-mail]');
+      const link = document.createElement('a');
+      link.textContent = mail.querySelector('[data-u]').textContent + '@' + mail.querySelector('[data-d]').textContent;
+      link.href = 'mailto:' + link.textContent;
+      mail.replaceChildren(link);
+    }
   </script>
 </footer>
 
-</div>
 </body>
 </html>

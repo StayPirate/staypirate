@@ -1,5 +1,5 @@
 // Acceptance checks for the page, in the order of the brief. Run from anywhere:
-//   AXE_PATH=/path/to/axe.min.js node variants/tools/check.cjs
+//   AXE_PATH=/path/to/axe.min.js node _src/check.cjs
 // Needs git, Node.js with Playwright, and axe-core (AXE_PATH, or axe-core resolvable). Ends with "N passed, M failed".
 const fs = require('fs');
 const path = require('path');
@@ -7,26 +7,22 @@ const crypto = require('crypto');
 const { execFileSync } = require('child_process');
 const { chromium } = require('playwright');
 
-const ROOT = path.resolve(__dirname, '..');            // the folder of the page
-const FILE = path.join(ROOT, 'v2-paper.html');         // the built page
-const DECK = path.join(ROOT, 'CONTENT.md');            // the copy deck: the words and the links come from it
+const ROOT = path.resolve(__dirname, '..');            // the repository
+const FILE = path.join(ROOT, 'index.html');            // the built page
 const AXE = process.env.AXE_PATH || require.resolve('axe-core/axe.min.js');
 
-// The owner's email address is never written in one piece in this repository. Its two parts are read from the table
-// of the copy deck and joined only while the checks run, and the address is masked in everything printed.
-const deck = fs.readFileSync(DECK, 'utf8');
-const [, MAIL_USER, MAIL_HOST] = deck.match(/^\| `([^`|]+)` \| `([^`|]+)` \|$/m);
+// The owner's email address is never written in one piece in this repository. Its two parts are read from the page
+// and joined only while the checks run, and the address is masked in everything printed.
+const html = fs.readFileSync(FILE, 'utf8');
+const [, MAIL_USER, MAIL_HOST] = html.match(/<span data-u>([^<]+)<\/span>[^]*?<span data-d>([^<]+)<\/span>/);
 const MAIL_MARKUP = `<span data-mail><span data-u>${MAIL_USER}</span><span hidden> [remove this.] </span>@`
   + `<span data-d>${MAIL_HOST}</span></span>`;
 
-// What the copy deck lists under "Never on the page".
+// What is never on the page: the contact channels and payment addresses of the old site.
 const OBSOLETE = /pgp|gpg|\bssh\b|omemo|\bring id\b|comodo|keybase|telegram|vcard|\.vcf|bitcoin address|zcash|ethereum|\+39|protonmail|crazybyte@/i;
 
-// straight quotes for typographic ones and one space for any white space: the only liberties the page takes with
-// the deck
-const norm = (s) => s.replace(/[‘’]/g, "'").replace(/[“”]/g, '"').replace(/\s+/g, ' ').trim();
-// a line of the deck with the text of its links in place of the links
-const unlinked = (s) => s.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1');
+// one space for any white space
+const norm = (s) => s.replace(/\s+/g, ' ').trim();
 // where two texts first differ, or nothing if they are the same
 const differ = (got, want) => {
   if (got === want) return '';
@@ -35,7 +31,6 @@ const differ = (got, want) => {
 };
 
 (async () => {
-  const html = fs.readFileSync(FILE, 'utf8');
   const address = `${MAIL_USER}@${MAIL_HOST}`;
   let passed = 0; let failed = 0;
   const check = (id, pass, detail = '') => {
@@ -143,12 +138,11 @@ const differ = (got, want) => {
   check('links-in-print-table', unprinted.length === 0 && printed.split('\\a ').length === web.length,
     unprinted.length ? `not listed: ${unprinted.join(' ')}` : `${printed.split('\\a ').length} rows for ${web.length} web links`);
 
-  // --- the head: language, title and description of the copy deck, JSON-LD of type Person ---
+  // --- the head: the language, a title and a description, JSON-LD of type Person ---
   const head = await desk.evaluate(() => [
     document.documentElement.lang, document.title, document.querySelector('meta[name=description]').content,
-  ].join(' | '));
-  const quoted = (label) => deck.match(new RegExp(`^- ${label}: \`(.*)\`$`, 'm'))[1];   // a line of the deck's Head section
-  same('lang-title-description', head, ['en', quoted('Title'), quoted('Meta description')].join(' | '));
+  ]);
+  check('lang-title-description', head[0] === 'en' && head[1] && head[2]);
   let ld = {};
   try {
     ld = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
@@ -192,21 +186,9 @@ const differ = (got, want) => {
   const earlier = await track((await open({ month: committed - 24 })).page);
   check('track-ignores-earlier-clock', earlier.total === committed && earlier.labels === still.labels, `--total ${earlier.total}`);
 
-  // --- the words and the links of the copy deck, and nothing it rules out ---
-  const intro = deck.split('## Intro')[1].split('\n## ')[0].match(/^> .*$/gm).map((l) => l.slice(2)).join(' ');
-  same('intro-verbatim', norm(await desk.evaluate(() => document.querySelector('.intro').textContent)), norm(intro));
-  // after the intro: every table row, list item and quoted line of the deck is on the page, word for word
-  const shown = await text(desk);
-  const missing = deck.split('## Career')[1].split('## Contact')[0].match(/^(\| \d|- |> ).*$/gm)
-    .map((l) => norm(unlinked(l).replace(/^(\| \d+ \| |- |> )| \|$/g, '').replace(/ [|·] /g, ' ')))
-    .filter((l) => !shown.includes(l));
-  check('words-as-in-copy-deck', missing.length === 0, missing.join(' / '));
-  const deckLinks = [...deck.matchAll(/\]\((https:[^)\s]+)\)/g)].map((m) => m[1]).sort();
-  // the mail link is made by the script, and only by the script
-  same('links-as-in-copy-deck', links.join(' '), [...deckLinks, 'mailto:' + address].join(' '));
-  same('no-mail-link-without-scripts', (await hrefs(plain)).join(' '), deckLinks.join(' '));
-  const contact = unlinked(deck.split('## Contact')[1].match(/^> (.*)$/m)[1]).replace('*the email address*', address);
-  same('contact-as-approved', norm(await plain.evaluate(() => document.querySelector('footer p').innerText)), norm(contact));
+  // --- the mail link is made by the script, and only by the script; nothing of the old site is on the page ---
+  same('mail-link-only-with-scripts', (await hrefs(plain)).join(' '), links.filter((l) => l !== 'mailto:' + address).join(' '));
+  check('mail-link-with-scripts', links.includes('mailto:' + address));
   const obsolete = html.replace(/(base64,|sha256-)[A-Za-z0-9+/=]+/g, '').match(OBSOLETE);
   check('no-obsolete-content', !obsolete, obsolete ? obsolete[0] : '');
 

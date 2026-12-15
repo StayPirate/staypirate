@@ -83,7 +83,7 @@ const differ = (got, want) => {
     .map((m) => `'sha256-${crypto.createHash('sha256').update(m[1]).digest('base64')}'`);
   const csp = (html.match(/<meta http-equiv="Content-Security-Policy" content="([^"]*)">/) || [])[1] || '';
   same('csp-exact', csp, `default-src 'none'; script-src ${hashes.join(' ')}; style-src 'unsafe-inline'; `
-    + "img-src data:; font-src data:; base-uri 'none'; form-action 'none'");
+    + "img-src data:; font-src data:; media-src data:; base-uri 'none'; form-action 'none'");
 
   // --- under 300 KB ---
   const size = fs.statSync(FILE).size;
@@ -105,7 +105,7 @@ const differ = (got, want) => {
     }
   }
 
-  // --- WCAG 2.2 AA: axe-core, and a focus ring on every link the Tab key reaches ---
+  // --- WCAG 2.2 AA: axe-core, and a focus ring on every link and button the Tab key reaches ---
   for (const width of [1440, 390]) {
     const { page } = await open({ width, bypassCSP: true });   // the page's own policy would refuse the axe script
     await page.addScriptTag({ path: AXE });
@@ -116,15 +116,27 @@ const differ = (got, want) => {
       violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join('; ')}`).join(' | '));
   }
   const links = await hrefs(desk);
+  const stops = await desk.evaluate(() => document.querySelectorAll('a[href], button:not([hidden])').length);
   let ringed = 0;
-  for (let i = 0; i < links.length; i++) {
+  for (let i = 0; i < stops; i++) {
     await desk.keyboard.press('Tab');
     ringed += await desk.evaluate(() => {
       const e = document.activeElement; const cs = getComputedStyle(e);
-      return e.tagName === 'A' && cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) >= 2 ? 1 : 0;
+      return ['A', 'BUTTON'].includes(e.tagName) && cs.outlineStyle !== 'none' && parseFloat(cs.outlineWidth) >= 2 ? 1 : 0;
     });
   }
-  check('focus-visible', ringed === links.length, `${ringed} of ${links.length} links show a focus ring`);
+  check('focus-visible', ringed === stops, `${ringed} of ${stops} links and buttons show a focus ring`);
+
+  // --- the name spoken: the button shows only with scripts, and pressing it plays the embedded audio with no request
+  // and no message in the console ---
+  check('say-button-only-with-scripts', await plain.evaluate(() => document.querySelector('.say').hidden)
+    && !(await desk.evaluate(() => document.querySelector('.say').hidden)));
+  const before = requests.length;
+  await desk.click('.say');
+  await desk.waitForFunction(() => document.querySelector('.spoken').currentTime > 0, null, { timeout: 5000 }).catch(() => {});
+  const played = await desk.evaluate(() => document.querySelector('.spoken').currentTime);
+  check('say-plays', played > 0 && requests.length === before && errors.length === 0,
+    `played ${played.toFixed(2)} s, ${requests.length - before} requests, ${errors.length} console messages`);
 
   // --- no motion for a reader who asked for none (every page here is opened with that preference) ---
   check('still-under-reduced-motion', await desk.evaluate(() => document.getAnimations().length) === 0);

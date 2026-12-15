@@ -23,15 +23,15 @@ python3 _src/build.py
 ```
 
 and commit the source together with the new `index.html`. `build.py` uses only
-the Python standard library. It puts the fonts of `_src/fonts/` and the photo
-`_src/photo.jpg` into the page as data URIs, in place of the placeholders that
+the Python standard library. It puts the fonts of `_src/fonts/`, the photo
+`_src/photo.jpg` and the spoken name `_src/name.mp3` into the page as data URIs, in place of the placeholders that
 name them in the source. It fails if a placeholder is left, if the page is over
 300 KB, or if a script hash is stale (see "Script hashes").
 
-How to maintain each part is written where the part is, in three comments in
-the source: above the career track (refresh the committed month, add a
-period), above the list of "Things I make" (add a thing, add a link) and in
-the footer (the email address).
+How to maintain each part is written where the part is, in four comments in
+the source: beside the name (the spoken name), above the career track
+(refresh the committed month, add a period), above the list of "Things I
+make" (add a thing, add a link) and in the footer (the email address).
 
 - The fonts are Newsreader (400, 400 italic, 500) and IBM Plex Mono (400),
   subsetted to Basic Latin plus a few punctuation marks and arrows, both under
@@ -40,17 +40,23 @@ the footer (the email address).
   page fills its frame from the top edge of the photo down, so the head sits
   close to that edge. To change it, replace the file with one of the same
   shape and rebuild.
+- `_src/name.mp3` is the name spoken by a synthetic voice (OpenAI gpt-audio,
+  voice "echo", generated through OpenRouter), 2 seconds of mono MP3 at
+  48 kbps. The button beside the name says that the voice is synthetic, as
+  the provider's terms ask; `media-src data:` in the Content-Security-Policy
+  lets it play.
 
 ## Script hashes
 
-The page has two inline scripts: one moves the end of the career track to the
-visitor's month, one turns the email address into a link. `script-src` in the
+The page has three inline scripts: one shows the button beside the name and
+plays the name, one moves the end of the career track to the visitor's month,
+one turns the email address into a link. `script-src` in the
 Content-Security-Policy at the top of the source lists one SHA-256 hash for
 each, written by hand, in the order of the page. After any edit of a script,
 even of a space, run the build: it fails and prints the hash to put in place
 of the old one. With a wrong hash the browser refuses that script, and its
-part of the page stays as committed: the track ends at the committed month, or
-the address stays plain text. The JSON-LD block is data and needs no hash.
+part of the page stays as committed: the button stays hidden, the track ends
+at the committed month, or the address stays plain text. The JSON-LD block is data and needs no hash.
 
 ## Check
 
@@ -62,8 +68,8 @@ AXE_PATH=/path/to/axe.min.js node _src/check.cjs
 and axe-core. It opens the built page in Chromium and tests that it makes one
 request, that the policy and its hashes are in place, the size, the same text
 without scripts, no horizontal scroll from 360 px, WCAG 2.2 AA, the printed
-list of link addresses, the layout on a desktop screen and the career track
-following the clock. It also reads every file of the repository for the email
+list of link addresses, the layout on a desktop screen, the button that plays
+the name and the career track following the clock. It also reads every file of the repository for the email
 address in one piece. It ends with `N passed, 0 failed`.
 
 ## Email address

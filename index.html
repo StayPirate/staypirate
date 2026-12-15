@@ -172,10 +172,10 @@ h1 {
   right: 0;
   width: auto;
 }
-@media screen and (max-width: 559.98px) {
+@media screen and (max-width: 34.99875em) {
   .years span:not(:first-child, :nth-child(4n+2), :last-child) { visibility: hidden }
 }
-@media screen and (min-width: 560px) and (max-width: 999.98px) {
+@media screen and (min-width: 35em) and (max-width: 62.49875em) {
   .years span:not(:first-child, :nth-child(even), :last-child) { visibility: hidden }
 }
 
@@ -198,7 +198,7 @@ h1 {
   -webkit-print-color-adjust: exact;
   print-color-adjust: exact;                  /* the ticks are backgrounds: keep them on paper */
 }
-@media screen and (max-width: 699.98px) {
+@media screen and (max-width: 43.74875em) {
   .axis {
     background-image: var(--yr), var(--hy);   /* no room for the month ticks */
     padding-right: 6px;
@@ -313,7 +313,7 @@ footer p { font-size: 1.125rem; text-wrap: balance }
 
 /* ---------- phones: the role on two lines, a square portrait above the text ---------- */
 
-@media screen and (max-width: 559.98px) {
+@media screen and (max-width: 34.99875em) {
   .role { line-height: 1.7 }
   .role span { display: block }
   .role .sep { display: none }
@@ -322,7 +322,7 @@ footer p { font-size: 1.125rem; text-wrap: balance }
 
 /* ---------- from large phones up: the portrait is set into the letter ---------- */
 
-@media screen and (min-width: 560px) and (max-width: 999.98px) {
+@media screen and (min-width: 35em) and (max-width: 62.49875em) {
   .portrait {
     float: left;
     width: min(35vw, 15.5rem);
@@ -332,7 +332,7 @@ footer p { font-size: 1.125rem; text-wrap: balance }
   .intro p:has(+ blockquote), .intro blockquote { clear: left }   /* the quote starts under the portrait, and takes the line that introduces it along */
 }
 
-@media screen and (min-width: 700px) and (max-width: 999.98px) {
+@media screen and (min-width: 43.75em) and (max-width: 62.49875em) {
   body { padding: 3rem 2.5rem }
   .intro .lead { font-size: 1.7rem }
   .periods { grid-template-columns: 1fr 1fr; column-gap: 2.5rem }
@@ -340,7 +340,7 @@ footer p { font-size: 1.125rem; text-wrap: balance }
 
 /* ---------- desktop and print: two columns on one axis ---------- */
 
-@media print, screen and (min-width: 1000px) {
+@media print, screen and (min-width: 62.5em) {
   html { font-size: clamp(93.75%, 1.112vw, 100%) }   /* 15px in a window up to 1350px wide, 16px from 1440px */
   body { padding: 3rem 3rem 2rem }
   h1 { font-size: 5.75rem; line-height: 0.96 }
@@ -373,13 +373,13 @@ footer p { font-size: 1.125rem; text-wrap: balance }
   footer h2 { margin-bottom: 0 }
 }
 
-@media screen and (min-width: 1600px) {
+@media screen and (min-width: 100em) {
   html { font-size: clamp(100%, 1vw, 112.5%) }       /* a large screen: the page grows with it, to 18px at 1800px */
 }
 
 /* a browser without text-box does not trim the lead to its capitals: the portrait starts a little lower instead */
 @supports not (text-box: trim-start cap alphabetic) {
-  @media print, screen and (min-width: 560px) {
+  @media print, screen and (min-width: 35em) {
     .portrait { margin-top: 0.45rem }
   }
 }
@@ -623,7 +623,7 @@ footer p { font-size: 1.125rem; text-wrap: balance }
     after the sentence joins the pieces into a link; without scripts the
     address stays readable text.
     To change the address, edit the text of [data-u] and [data-d] here, then
-    the copy deck as README.md says. No hash changes.
+    build. No hash changes.
   -->
   <p>Write to me at <span data-mail><span data-u>gianluca.gabrielli</span><span hidden> [remove this.] </span>@<span data-d>pm.me</span></span>, or find me on <a href="https://linkedin.com/in/gianlucagabrielli">LinkedIn</a> and <a href="https://github.com/StayPirate">GitHub</a>.</p>
   <script>

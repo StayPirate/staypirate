@@ -9,7 +9,7 @@ for itself; its styles, scripts, fonts and photo are inside it.
 | `index.html` | The page. It is generated: edit `_src/index.html` instead. |
 | `CNAME` | The domain GitHub Pages serves the site at. |
 | `static/` | The files the page links to: the thesis, the slides of one talk and the flyers of two. |
-| `_src/` | What the page is built from. GitHub Pages does not publish a folder whose name starts with an underscore. |
+| `_src/` | What the page is built from. The Jekyll build that GitHub Pages runs skips folders whose name starts with an underscore, so it is not published: do not add a `.nojekyll` file. |
 
 ## Edit and build
 
@@ -32,7 +32,7 @@ the footer (the email address).
 
 - The fonts are Newsreader (400, 400 italic, 500) and IBM Plex Mono (400),
   subsetted to Basic Latin plus a few punctuation marks and arrows, both under
-  the SIL Open Font License 1.1.
+  the SIL Open Font License 1.1, whose text is beside them in `_src/fonts/`.
 - `_src/photo.jpg` is the portrait, 720 by 800 pixels and under 60 KB. The
   page fills its frame from the top edge of the photo down, so the head sits
   close to that edge. To change it, replace the file with one of the same

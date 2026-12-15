@@ -1,4 +1,4 @@
-// Acceptance checks for the page, in the order of the brief. Run from anywhere:
+// Acceptance checks for the page. Run from anywhere:
 //   AXE_PATH=/path/to/axe.min.js node _src/check.cjs
 // Needs git, Node.js with Playwright, and axe-core (AXE_PATH, or axe-core resolvable). Ends with "N passed, M failed".
 const fs = require('fs');
@@ -78,11 +78,11 @@ const differ = (got, want) => {
     .map((f) => `${f.family} ${f.weight} ${f.style} ${f.status}`));
   check('fonts-all-load-and-are-used', fonts.length === 0, fonts.join(', '));
 
-  // --- the Content-Security-Policy of the brief, to the letter, with the hash of each inline script in page order ---
+  // --- the Content-Security-Policy, to the letter, with the hash of each inline script in page order ---
   const hashes = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)]
     .map((m) => `'sha256-${crypto.createHash('sha256').update(m[1]).digest('base64')}'`);
   const csp = (html.match(/<meta http-equiv="Content-Security-Policy" content="([^"]*)">/) || [])[1] || '';
-  same('csp-as-in-brief', csp, `default-src 'none'; script-src ${hashes.join(' ')}; style-src 'unsafe-inline'; `
+  same('csp-exact', csp, `default-src 'none'; script-src ${hashes.join(' ')}; style-src 'unsafe-inline'; `
     + "img-src data:; font-src data:; base-uri 'none'; form-action 'none'");
 
   // --- under 300 KB ---
@@ -200,12 +200,13 @@ const differ = (got, want) => {
     .replace(/&#x([0-9a-f]{1,4});?|&#(\d{1,4});?|%([0-9a-f]{2})/gi,
       (m, hex, dec, pct) => String.fromCharCode(dec ? Number(dec) : parseInt(hex || pct, 16)))
     .replace(/&commat;/gi, '@').replace(/&period;/gi, '.').toLowerCase();
+  const lowered = address.toLowerCase();   // decoded() lowers the files too
   const files = execFileSync('git', ['ls-files', '-co', '--exclude-standard', '-z', ':/'], { cwd: ROOT, encoding: 'utf8' });
   const whole = files.split('\0').filter((f) => {
     const file = path.join(ROOT, f);
     if (!f || !fs.existsSync(file) || !fs.statSync(file).isFile()) return false;
     const s = decoded(fs.readFileSync(file, 'latin1'));
-    return s.includes(address) || s.replace(/<[^>]*>/g, '').includes(address);
+    return s.includes(lowered) || s.replace(/<[^>]*>/g, '').includes(lowered);
   });
   check('mail-in-no-file', whole.length === 0, whole.join(' '));
 

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<!--
+  THE LINK PREVIEW IMAGE. Chat apps and social sites (WhatsApp, Telegram, LinkedIn and others) show
+  static/og-v1.jpg when someone shares the site; og:image in the head of index.html names it. This
+  card, 1200 by 630 pixels, is its source, in the colours and fonts of the page. It is not part of the
+  build and is not published. To change the image, edit this file, render it to a JPEG under a new
+  name (og-v2.jpg: the apps keep an image by its address) and update og:image; _src/README.md,
+  "Link preview", says how.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<style>
+@font-face { font-family: "Newsreader"; font-weight: 400; src: url(fonts/newsreader-400.woff2) format("woff2") }
+@font-face { font-family: "IBM Plex Mono"; font-weight: 400; src: url(fonts/ibm-plex-mono-400.woff2) format("woff2") }
+html, body { margin: 0 }
+body { width: 1200px; height: 630px; overflow: hidden; display: flex; background: #F5F0E6; color: #1B1A17 }
+img { width: 504px; height: 630px; object-fit: cover; object-position: top; filter: grayscale(0.38) sepia(0.16) }
+div { display: flex; flex-direction: column; justify-content: center; gap: 28px; padding: 0 72px 0 64px }
+h1 { margin: 0; font: 400 84px/1 "Newsreader", serif; letter-spacing: -0.022em }
+p { margin: 0; font: 400 22px/1.5 "IBM Plex Mono", monospace; letter-spacing: 0.1em; text-transform: uppercase }
+p + p { margin-top: 18px; color: #665F51; letter-spacing: 0.04em; text-transform: none }
+</style>
+</head>
+<body>
+<img src="photo.jpg" alt="">
+<div>
+  <h1>Gianluca<br>Gabrielli</h1>
+  <p>Security engineer at SUSE<br>San Benedetto del Tronto, Italy</p>
+  <p>gianlu.ca</p>
+</div>
+</body>
+</html>

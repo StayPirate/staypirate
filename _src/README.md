@@ -8,7 +8,7 @@ for itself; its styles, scripts, fonts and photo are inside it.
 | --- | --- |
 | `index.html` | The page. It is generated: edit `_src/index.html` instead. |
 | `CNAME` | The domain GitHub Pages serves the site at. |
-| `static/` | The files the page links to: the thesis, the slides of one talk and the flyers of two. |
+| `static/` | The files the page links to: the thesis, the slides of one talk and the flyers of two; and `og-v1.jpg`, the link preview image. |
 | `_src/` | What the page is built from, and this file. The Jekyll build that GitHub Pages runs skips folders whose name starts with an underscore, so it is not published: do not add a `.nojekyll` file. |
 
 There is deliberately no `README.md` at the root: the repository has the name
@@ -46,6 +46,23 @@ make" (add a thing, add a link) and in the footer (the email address).
   the provider's terms ask; `media-src data:` in the Content-Security-Policy
   lets it play.
 
+## Link preview
+
+When someone shares the site, chat apps and social sites (WhatsApp, Telegram,
+LinkedIn and others) read the Open Graph tags in the head of the page: a
+title, a description, the address and an image. The image is
+`static/og-v1.jpg`, 1200 by 630 pixels and under 300 KB; visitors' browsers
+never download it, so the page still makes one request. Its source is
+`_src/og-card.html`, a card in the colours and fonts of the page.
+
+To change it, edit the card, render it at 1200 by 630 (a screenshot of the
+card in a browser window of that size), save it as a JPEG under a new name,
+`og-v2.jpg` and so on, and point `og:image` at it: the apps keep an image by
+its address, so a new name is what makes them take the new one. Delete the old
+file a few weeks later. Then refresh the previews that the apps keep: LinkedIn
+Post Inspector, @WebpageBot on Telegram; WhatsApp takes a changed address, for
+example `https://gianlu.ca/?v=2`.
+
 ## Script hashes
 
 The page has three inline scripts: one shows the button beside the name and
@@ -69,8 +86,9 @@ and axe-core. It opens the built page in Chromium and tests that it makes one
 request, that the policy and its hashes are in place, the size, the same text
 without scripts, no horizontal scroll from 360 px, WCAG 2.2 AA, the printed
 list of link addresses, the layout on a desktop screen, the button that plays
-the name and the career track following the clock. It also reads every file of the repository for the email
-address in one piece. It ends with `N passed, 0 failed`.
+the name, the link preview and the career track following the clock. It also
+reads every file of the repository for the email address in one piece. It ends
+with `N passed, 0 failed`.
 
 ## Email address
 

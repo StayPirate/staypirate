@@ -161,6 +161,28 @@ const differ = (got, want) => {
   } catch (e) { /* fails the check below */ }
   check('json-ld-person', ld['@type'] === 'Person' && ld.name === await desk.textContent('h1'));
 
+  // --- the link preview: the tags the apps read, and the image they name is in the repository, a JPEG of the size the
+  // tags give, under 300 KB (WhatsApp skips larger images) ---
+  const og = await desk.evaluate(() => Object.fromEntries([...document.querySelectorAll('meta[property^="og:"], meta[name^="twitter:"]')]
+    .map((m) => [m.getAttribute('property') || m.getAttribute('name'), m.content])));
+  const missing = ['og:title', 'og:description', 'og:url', 'og:image', 'og:image:width', 'og:image:height', 'twitter:card']
+    .filter((k) => !og[k]);
+  const image = path.join(ROOT, (og['og:image'] || '').replace(/^https:\/\/gianlu\.ca\//, ''));
+  let shape = '';
+  if (og['og:image'] && og['og:image'].startsWith('https://gianlu.ca/') && fs.existsSync(image)) {
+    const jpeg = fs.readFileSync(image);
+    for (let i = 2; i < jpeg.length - 8;) {              // the frame header of a JPEG holds its height and width
+      const marker = jpeg[i + 1];
+      if (marker >= 0xc0 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker)) {
+        shape = `${jpeg.readUInt16BE(i + 7)}x${jpeg.readUInt16BE(i + 5)}`; break;
+      }
+      i += 2 + jpeg.readUInt16BE(i + 2);
+    }
+    if (jpeg.length > 300 * 1024) shape += ' over 300 KB';
+  }
+  check('link-preview', missing.length === 0 && shape === `${og['og:image:width']}x${og['og:image:height']}`,
+    missing.length ? `missing ${missing.join(' ')}` : `${og['og:image']} ${shape || 'not found in the repository'}`);
+
   // --- on a desktop screen: the name is the largest text; name, role and photo follow each other; the photo ends
   // on the baseline of the last line of the intro; two screens ---
   const sizes = await fontSizes(desk);

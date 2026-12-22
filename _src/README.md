@@ -11,8 +11,10 @@ for itself; its styles, scripts, fonts and photo are inside it.
 | `static/` | The files the page links to: the thesis, the slides of one talk and the flyers of two; and `og-v1.jpg`, the link preview image. |
 | `_src/` | What the page is built from, and this file. The Jekyll build that GitHub Pages runs skips folders whose name starts with an underscore, so it is not published: do not add a `.nojekyll` file. |
 
-There is deliberately no `README.md` at the root: the repository has the name
-of the GitHub account, so GitHub would show that file on the profile page.
+The `README.md` at the root is not about the site: the repository has the name
+of the GitHub account, so GitHub shows that file on the profile page. Its
+images are in `_profile/`, drawn by `_profile/build.mjs`, and are not published
+on the site either.
 
 ## Edit and build
 

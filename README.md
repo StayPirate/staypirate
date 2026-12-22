@@ -7,11 +7,11 @@
   </a>
 </p>
 
-<p align="center">More things I made. Pick one up.</p>
+<h3 align="center">Hi, I’m Gianluca.</h3>
 
 <p align="center">
-  <a href="https://github.com/StayPirate/print-my-year"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/StayPirate/staypirate/master/_profile/print-my-year-dark.svg"><img width="340" alt="Print My Year, a small calendar in relief: prints your GitHub year, layer by layer" src="https://raw.githubusercontent.com/StayPirate/staypirate/master/_profile/print-my-year-light.svg"></picture></a>
-  <a href="https://github.com/vulnwatch/sentinel"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/StayPirate/staypirate/master/_profile/sentinel-dark.svg"><img width="340" alt="Sentinel, a shield with battlements and an S: keeps watch over security updates" src="https://raw.githubusercontent.com/StayPirate/staypirate/master/_profile/sentinel-light.svg"></picture></a>
-  <a href="https://github.com/StayPirate/secbox"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/StayPirate/staypirate/master/_profile/secbox-dark.svg"><img width="340" alt="secbox, a toolbox with a padlock: a security toolbox that fits in a container" src="https://raw.githubusercontent.com/StayPirate/staypirate/master/_profile/secbox-light.svg"></picture></a>
-  <a href="https://github.com/StayPirate/dotfiles"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/StayPirate/staypirate/master/_profile/dotfiles-dark.svg"><img width="340" alt="dotfiles, a little house: curl | bash. You trust me, right?" src="https://raw.githubusercontent.com/StayPirate/staypirate/master/_profile/dotfiles-light.svg"></picture></a>
+  I work on Linux and security.<br>
+  Away from the keyboard I’m still a tech nerd: you’ll find me playing board games, flying a drone, or taking apart a 3D printer or whatever gadget is within reach.
 </p>
+
+<p align="center">Want to chat? Find me at <a href="https://gianlu.ca">gianlu.ca</a>.</p>

@@ -85,18 +85,24 @@ const OBJECTS = {
   },
   secbox: {
     caption: ['A security toolbox', 'that fits in a container'],
-    // A pirate's chest.
+    // A toolbox with a padlock.
+    size: 0.5,
     draw({ fill }) {
-      fill([0, 12], [0, 6], [0, 4], '#a8622e');
-      fill([0, 12], [0, 6], [5, 6], '#945628');
-      fill([0, 12], [1, 5], [7, 7], '#945628');
-      for (const x of [1, 11]) {
-        fill([x, x], [0, 6], [0, 6], STEEL);
-        fill([x, x], [1, 5], [7, 7], STEEL);
-      }
-      fill([0, 12], [0, 0], [4, 4], STEEL);
-      fill([5, 7], [0, 0], [3, 5], GOLD);
-      fill([6, 6], [0, 0], [4, 4], DARK);
+      const paint = '#f0a030';
+      const trim = '#3a4252';
+      const metal = '#c3cbd8';
+      fill([0, 25], [2, 13], [0, 1], trim);
+      fill([0, 25], [2, 13], [2, 9], paint);
+      fill([0, 25], [1, 14], [10, 11], trim);
+      fill([1, 24], [3, 12], [12, 13], paint);
+      fill([3, 22], [4, 11], [14, 14], paint);
+      for (const x of [6, 18]) fill([x, x + 1], [7, 8], [15, 18], STEEL);
+      fill([6, 19], [7, 8], [19, 20], trim);
+      for (const x of [3, 20]) fill([x, x + 2], [1, 1], [7, 11], metal);
+      fill([10, 15], [1, 1], [8, 12], metal);
+      fill([12, 13], [1, 1], [8, 10], trim);
+      fill([9, 16], [0, 1], [2, 7], GOLD);
+      fill([12, 13], [0, 0], [3, 5], DARK);
     },
   },
   dotfiles: {

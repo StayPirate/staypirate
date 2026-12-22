@@ -11,12 +11,12 @@ import { join } from 'node:path';
 
 // --- What is on the shelf -------------------------------------------------
 // An object is a set of voxels: x goes right (0 to 12), y goes away (0 to 6)
-// and z goes up (0 to 11). `fill` takes the first and last voxel of a block on
+// and z goes up (0 to 12). `fill` takes the first and last voxel of a block on
 // each axis; `cut` removes a block.
 // The order of the page, the links and the alt texts are in ../README.md.
 
 const GREEN = ['#505a6e', '#14703f', '#27a844', '#7bdc4a', '#f2ff6b'];
-const BLUE = ['#1f5fa8', '#1f93d8', '#4fd3ea', '#e2fff3'];
+const BLUE = ['#1f5fa8', '#1f93d8'];
 const STEEL = '#737b8c';
 const DARK = '#1d222b';
 const GOLD = '#f2c94c';
@@ -39,21 +39,15 @@ const OBJECTS = {
   },
   sentinel: {
     caption: ['Keeps watch over', 'security updates'],
-    // A watchtower with the light on.
-    draw({ fill }) {
-      const stone = '#98a3b5';
-      fill([2, 10], [0, 6], [0, 0], STEEL);
-      fill([3, 9], [1, 5], [1, 5], stone);
-      fill([5, 7], [1, 1], [1, 2], DARK);
-      fill([6, 6], [1, 1], [4, 4], GOLD);
-      fill([2, 10], [0, 6], [6, 6], STEEL);
-      for (let x = 2; x <= 10; x += 2) for (const y of [0, 6]) fill([x, x], [y, y], [7, 7], stone);
-      for (let y = 2; y <= 4; y += 2) for (const x of [2, 10]) fill([x, x], [y, y], [7, 7], stone);
-      fill([4, 8], [2, 4], [7, 8], '#ffe98a');
-      for (const x of [4, 8]) fill([x, x], [2, 2], [7, 8], DARK);
-      fill([3, 9], [1, 5], [9, 9], '#8f5bd6');
-      fill([4, 8], [2, 4], [10, 10], '#8f5bd6');
-      fill([6, 6], [3, 3], [11, 11], GOLD);
+    // A lighthouse with the light on.
+    draw({ fill, cut }) {
+      fill([3, 9], [0, 6], [0, 0], STEEL);
+      for (let z = 1; z <= 8; z++) fill([4, 8], [1, 5], [z, z], Math.ceil(z / 2) % 2 ? '#e3e8ef' : '#d8453f');
+      fill([6, 6], [1, 1], [1, 2], DARK);
+      fill([4, 8], [1, 5], [9, 9], STEEL);
+      fill([5, 7], [2, 4], [10, 11], '#ffe45c');
+      fill([5, 7], [2, 4], [12, 12], '#d8453f');
+      for (const x of [4, 8]) for (const y of [1, 5]) cut([x, x], [y, y], [1, 9]);
     },
   },
   secbox: {
@@ -82,17 +76,19 @@ const OBJECTS = {
       }
     },
   },
-  'comfyui-agent-stack': {
-    caption: ['A robot that paints,', 'in one container'],
+  'sieve-disroot': {
+    caption: ['One git commit', 'and my inbox is sorted'],
+    // A mailbox with a letter in it.
     draw({ fill }) {
-      fill([4, 8], [2, 4], [0, 0], BLUE[0]);
-      fill([2, 10], [1, 5], [1, 7], BLUE[1]);
-      for (const x of [1, 11]) fill([x, x], [2, 4], [3, 5], BLUE[0]);
-      fill([6, 6], [3, 3], [8, 9], '#aeb8c7');
-      fill([6, 6], [3, 3], [10, 10], '#ff9a3c');
-      fill([3, 9], [1, 1], [2, 6], '#14202c');
-      for (const x of [4, 8]) fill([x, x], [1, 1], [4, 5], BLUE[3]);
-      fill([5, 7], [1, 1], [3, 3], BLUE[2]);
+      fill([5, 7], [2, 4], [0, 2], '#a8622e');
+      fill([2, 10], [0, 6], [3, 8], BLUE[1]);
+      fill([3, 9], [0, 6], [9, 9], BLUE[1]);
+      fill([3, 9], [0, 0], [4, 8], '#14202c');
+      fill([3, 9], [0, 0], [4, 7], '#eef2f7');
+      for (const [x, z] of [[3, 7], [4, 6], [5, 5], [6, 5], [7, 5], [8, 6], [9, 7]]) fill([x, x], [0, 0], [z, z], '#aeb8c7');
+      fill([6, 6], [0, 0], [5, 5], '#d8453f');
+      fill([11, 11], [2, 2], [5, 10], '#ff9a3c');
+      fill([11, 12], [2, 2], [9, 10], '#ff9a3c');
     },
   },
   dotfiles: {
@@ -100,7 +96,7 @@ const OBJECTS = {
     // The place dotfiles live in: home.
     draw({ fill }) {
       fill([1, 11], [1, 5], [0, 4], '#d0d5de');
-      for (let i = 0; i <= 5; i++) fill([i, 12 - i], [0, 6], [5 + i, 5 + i], '#d8453f');
+      for (let i = 0; i <= 5; i++) fill([i, 12 - i], [0, 6], [5 + i, 5 + i], '#8f5bd6');
       fill([9, 10], [3, 4], [6, 10], STEEL);
       fill([5, 7], [1, 1], [0, 2], BLUE[0]);
       for (const x of [2, 9]) fill([x, x + 1], [1, 1], [2, 3], GREEN[4]);

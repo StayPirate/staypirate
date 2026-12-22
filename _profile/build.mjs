@@ -12,14 +12,47 @@ import { join } from 'node:path';
 // --- What is on the shelf -------------------------------------------------
 // An object is a set of voxels: x goes right (0 to 12), y goes away (0 to 6)
 // and z goes up (0 to 12). `fill` takes the first and last voxel of a block on
-// each axis; `cut` removes a block.
+// each axis. With `size: 0.5` the voxels are half as big, and twice as many fit.
 // The order of the page, the links and the alt texts are in ../README.md.
 
 const GREEN = ['#505a6e', '#14703f', '#27a844', '#7bdc4a', '#f2ff6b'];
-const BLUE = ['#1f5fa8', '#1f93d8'];
 const STEEL = '#737b8c';
 const DARK = '#1d222b';
 const GOLD = '#f2c94c';
+
+// The logo of Sentinel, from .github/assets/logo.svg of its repository:
+// `#` is the logo, `o` the shield behind it.
+const LOGO = [
+  '..........####..........',
+  '.......##########.......',
+  '..###..##########..###..',
+  '#####..##########..#####',
+  '########################',
+  '########################',
+  '########################',
+  '#######oooooooooo#######',
+  '#####oooooooooooooo#####',
+  '#####oooooooooooooo#####',
+  '#####oooooooooooooo#####',
+  '########oooooooooooo####',
+  '############oooooooooooo',
+  '################oooooooo',
+  '.o##################ooo.',
+  '.ooooo#################.',
+  '..oooooooo############..',
+  '..oooooooooooo########..',
+  '..####oooooooooo######..',
+  '..#####ooooooooo######..',
+  '...#####oooooooo#####...',
+  '...######oooooo######...',
+  '....######oooo######....',
+  '.....######oo######.....',
+  '......############......',
+  '.......##########.......',
+  '........########........',
+  '.........######.........',
+  '...........##...........',
+];
 
 const OBJECTS = {
   'print-my-year': {
@@ -39,15 +72,15 @@ const OBJECTS = {
   },
   sentinel: {
     caption: ['Keeps watch over', 'security updates'],
-    // A lighthouse with the light on.
-    draw({ fill, cut }) {
-      fill([3, 9], [0, 6], [0, 0], STEEL);
-      for (let z = 1; z <= 8; z++) fill([4, 8], [1, 5], [z, z], Math.ceil(z / 2) % 2 ? '#e3e8ef' : '#d8453f');
-      fill([6, 6], [1, 1], [1, 2], DARK);
-      fill([4, 8], [1, 5], [9, 9], STEEL);
-      fill([5, 7], [2, 4], [10, 11], '#ffe45c');
-      fill([5, 7], [2, 4], [12, 12], '#d8453f');
-      for (const x of [4, 8]) for (const y of [1, 5]) cut([x, x], [y, y], [1, 9]);
+    // Its logo, a shield with battlements and an S, standing on a foot.
+    size: 0.5,
+    draw({ fill }) {
+      fill([7, 16], [3, 10], [0, 1], STEEL);
+      LOGO.forEach((row, i) => [...row].forEach((dot, x) => {
+        const z = LOGO.length - i;
+        if (dot !== '.') fill([x, x], [6, 8], [z, z], '#22355f');
+        if (dot === '#') fill([x, x], [5, 5], [z, z], x < 12 ? '#6a9ae8' : '#4878c8');
+      }));
     },
   },
   secbox: {
@@ -66,39 +99,14 @@ const OBJECTS = {
       fill([6, 6], [0, 0], [4, 4], DARK);
     },
   },
-  'session-cost': {
-    caption: ['What did that agent', 'really cost me?'],
-    // Three piles of coins.
-    draw({ fill, cut }) {
-      for (const [x, coins] of [[0, 3], [4, 6], [8, 9]]) {
-        for (let z = 0; z < coins; z++) fill([x, x + 3], [2, 5], [z, z], z % 2 ? GOLD : '#dba52e');
-        for (const cx of [x, x + 3]) for (const y of [2, 5]) cut([cx, cx], [y, y], [0, coins]);
-      }
-    },
-  },
-  'sieve-disroot': {
-    caption: ['One git commit', 'and my inbox is sorted'],
-    // A mailbox with a letter in it.
-    draw({ fill }) {
-      fill([5, 7], [2, 4], [0, 2], '#a8622e');
-      fill([2, 10], [0, 6], [3, 8], BLUE[1]);
-      fill([3, 9], [0, 6], [9, 9], BLUE[1]);
-      fill([3, 9], [0, 0], [4, 8], '#14202c');
-      fill([3, 9], [0, 0], [4, 7], '#eef2f7');
-      for (const [x, z] of [[3, 7], [4, 6], [5, 5], [6, 5], [7, 5], [8, 6], [9, 7]]) fill([x, x], [0, 0], [z, z], '#aeb8c7');
-      fill([6, 6], [0, 0], [5, 5], '#d8453f');
-      fill([11, 11], [2, 2], [5, 10], '#ff9a3c');
-      fill([11, 12], [2, 2], [9, 10], '#ff9a3c');
-    },
-  },
   dotfiles: {
     caption: ['curl | bash.', 'You trust me, right?'],
     // The place dotfiles live in: home.
     draw({ fill }) {
       fill([1, 11], [1, 5], [0, 4], '#d0d5de');
-      for (let i = 0; i <= 5; i++) fill([i, 12 - i], [0, 6], [5 + i, 5 + i], '#8f5bd6');
+      for (let i = 0; i <= 5; i++) fill([i, 12 - i], [0, 6], [5 + i, 5 + i], '#d8453f');
       fill([9, 10], [3, 4], [6, 10], STEEL);
-      fill([5, 7], [1, 1], [0, 2], BLUE[0]);
+      fill([5, 7], [1, 1], [0, 2], '#1f5fa8');
       for (const x of [2, 9]) fill([x, x + 1], [1, 1], [2, 3], GREEN[4]);
     },
   },
@@ -135,18 +143,20 @@ function shade(hex, factor) {
 
 function voxelsOf(draw) {
   const voxels = new Map();
-  const each = ([x0, x1], [y0, y1], [z0, z1], action) => {
-    for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) for (let z = z0; z <= z1; z++) action(`${x},${y},${z}`);
-  };
   draw({
-    fill: (x, y, z, color) => each(x, y, z, (key) => voxels.set(key, color)),
-    cut: (x, y, z) => each(x, y, z, (key) => voxels.delete(key)),
+    fill([x0, x1], [y0, y1], [z0, z1], color) {
+      for (let x = x0; x <= x1; x++) for (let y = y0; y <= y1; y++) for (let z = z0; z <= z1; z++) voxels.set(`${x},${y},${z}`, color);
+    },
   });
   return voxels;
 }
 
 /** Far rows first and, inside a row, from the bottom up: nothing needs to be hidden. */
-function drawVoxels(voxels) {
+function drawVoxels(voxels, size) {
+  const scaled = (p) => p.map((v) => v * size);
+  const side = (corners, color) => face(corners.map(scaled), color);
+  const mark = (from, to, color) => line(scaled(from), scaled(to), color);
+  const layers = size < 1 ? [0] : [0, 0.5]; // a printed layer is half a unit high
   const get = (x, y, z) => voxels.get(`${x},${y},${z}`);
   const cells = [...voxels.keys()].map((key) => key.split(',').map(Number));
   const [xs, ys, zs] = [0, 1, 2].map((axis) => Math.max(...cells.map((cell) => cell[axis])));
@@ -166,16 +176,16 @@ function drawVoxels(voxels) {
       for (let x = xs; x >= 0; x--) {
         const color = get(x, y, z);
         if (!color || get(x - 1, y, z)) continue;
-        svg += face([[x, y, z], [x, y + 1, z], [x, y + 1, z + 1], [x, y, z + 1]], shade(color, 0.55));
-        for (const h of [z, z + 0.5]) svg += line([x, y, h], [x, y + 1, h], shade(color, 0.42));
+        svg += side([[x, y, z], [x, y + 1, z], [x, y + 1, z + 1], [x, y, z + 1]], shade(color, 0.55));
+        for (const h of layers) svg += mark([x, y, z + h], [x, y + 1, z + h], shade(color, 0.42));
       }
       runs(y, z, (x) => !get(x, y - 1, z), (a, b, color) => {
-        svg += face([[a, y, z], [b, y, z], [b, y, z + 1], [a, y, z + 1]], shade(color, 0.86));
-        for (const h of [z, z + 0.5]) svg += line([a, y, h], [b, y, h], shade(color, 0.68)); // two layers per voxel
+        svg += side([[a, y, z], [b, y, z], [b, y, z + 1], [a, y, z + 1]], shade(color, 0.86));
+        for (const h of layers) svg += mark([a, y, z + h], [b, y, z + h], shade(color, 0.68));
       });
       runs(y, z, (x) => !get(x, y, z + 1), (a, b, color) => {
-        svg += face([[a, y, z + 1], [b, y, z + 1], [b, y + 1, z + 1], [a, y + 1, z + 1]], shade(color, 1.12));
-        svg += line([a + 0.1, y + 0.5, z + 1], [b - 0.1, y + 0.5, z + 1], shade(color, 0.98));
+        svg += side([[a, y, z + 1], [b, y, z + 1], [b, y + 1, z + 1], [a, y + 1, z + 1]], shade(color, 1.12));
+        svg += mark([a + 0.1, y + 0.5, z + 1], [b - 0.1, y + 0.5, z + 1], shade(color, 0.98));
       });
     }
   }
@@ -231,8 +241,8 @@ function drawBase(name, theme) {
 
 const escape = (text) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 
-for (const [name, { caption, draw }] of Object.entries(OBJECTS)) {
-  const object = drawVoxels(voxelsOf(draw));
+for (const [name, { caption, size = 1, draw }] of Object.entries(OBJECTS)) {
+  const object = drawVoxels(voxelsOf(draw), size);
   for (const [themeName, theme] of Object.entries(THEMES)) {
     const text = caption.map((words, i) => `<text x="72" y="${70 + i * 18}">${escape(words)}</text>`).join('');
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="-62 -178 268 280" width="268" height="280">${drawBase(name, theme)}${object}`
